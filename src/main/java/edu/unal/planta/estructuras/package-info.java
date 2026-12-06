@@ -13,10 +13,13 @@
  *   el comportamiento de un registrador de datos industrial.</li>
  *   <li>{@link edu.unal.planta.estructuras.ArbolSegmentos} (Entrega 2): responde la
  *   suma y el máximo de un rango de ticks en O(log n).</li>
+ *   <li>{@link edu.unal.planta.estructuras.Grafo} (Entrega 3): Java no trae grafos. Es
+ *   ponderado y no dirigido, con lista de adyacencia, y calcula el camino más barato con
+ *   Dijkstra (que usa el montículo {@code PriorityQueue} de la librería).</li>
  * </ul>
  *
  * <p>Las demás estructuras del proyecto (arreglo dinámico, cola FIFO, pila, árbol
- * rojo-negro y montículo) se resuelven con {@code java.util}, tal como permite el
+ * rojo-negro, montículo y arreglo indexado por enum) se resuelven con {@code java.util}, tal como permite el
  * enunciado.</p>
  */
 package edu.unal.planta.estructuras;

@@ -502,6 +502,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `CLAUDE.md` (secciones 1, 10, 12, 15, 18 y 19) | Mixto | **Propuesta de Cristian:** materiales, piezas con ruta de máquinas, bodega, camiones, mapa con eventos y Dijkstra, ensambladora, impuesto y costo creciente. **Decisiones de Kevin:** versión simplificada, una línea por compañía, el jugador decide la pieza y las compras, y se quita la carga. La IA propuso las estructuras, las alternativas descartadas, la regla contra el bloqueo mutuo, el catálogo provisional y la división en hitos verticales (pedida por Kevin), y redactó el texto |
 | `docs/BITACORA_DESARROLLO.md` | IA | Entrada del E3-1, desviaciones y control de etapas |
 
+### Entrega 3 — Commit E3-2: grafo ponderado con Dijkstra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `estructuras/Grafo.java` | IA | Lista de adyacencia, peso por calle y Dijkstra con descarte perezoso, según la sección 18 |
+| `estructuras/GrafoTest.java` | IA | Los cinco casos de la sección 19 |
+| `estructuras/package-info.java` | IA | Se agrega el grafo a la lista de estructuras propias |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
