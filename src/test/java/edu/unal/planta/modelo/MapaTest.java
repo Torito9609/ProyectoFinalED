@@ -1,10 +1,12 @@
 package edu.unal.planta.modelo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.TreeSet;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -45,14 +47,22 @@ class MapaTest {
     }
 
     @Test
-    @DisplayName("no se puede crear una fábrica cuando ya no queda lugar en el mapa")
-    void limiteDeFabricas() {
-        Organizacion organizacion = new Organizacion(7);
-        int maximo = organizacion.mapa().maximoFabricas();
-        for (int i = organizacion.companias().size(); i < maximo; i++) {
-            organizacion.crearCompania("Planta " + i);
+    @DisplayName("caben 16 fábricas, cada una en un nodo distinto del borde")
+    void lugaresDeLasFabricas() {
+        // Desde el E3-10 el costo creciente frena la creación antes de llenar el mapa, así que el
+        // límite se prueba sobre el mapa y no creando fábricas.
+        Mapa mapa = new Mapa(7);
+        assertEquals(16, mapa.maximoFabricas());
+        Set<Integer> nodos = new TreeSet<>();
+        for (int i = 0; i < mapa.maximoFabricas(); i++) {
+            int nodo = mapa.nodoFabrica(i);
+            int fila = nodo / mapa.lado();
+            int columna = nodo % mapa.lado();
+            assertTrue(fila == 0 || columna == 0 || fila == mapa.lado() - 1 || columna == mapa.lado() - 1,
+                    "el nodo " + nodo + " no está en el borde");
+            nodos.add(nodo);
         }
-        assertThrows(IllegalStateException.class, () -> organizacion.crearCompania("Una más"));
+        assertEquals(16, nodos.size());
     }
 
     /** Costo de todas las calles en cada uno de los primeros {@code ticks} ticks. */

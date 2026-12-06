@@ -54,8 +54,12 @@ Estas acciones actúan sobre **todas** las compañías a la vez: todas tienen si
 
 ```json
 { "tick": 14, "semilla": 7, "enEjecucion": false, "modo": "AUTOMATICO",
-  "duracionPartida": 1000, "partidaTerminada": false }
+  "duracionPartida": 1000, "partidaTerminada": false,
+  "costoNuevaFabrica": 50000, "puedeCrearFabrica": true }
 ```
+
+`costoNuevaFabrica` es lo que cuesta crear la próxima fábrica (Entrega 3): se duplica con cada una.
+Si ya no alcanza al presupuesto inicial, `puedeCrearFabrica` es `false` y crear responde `409`.
 
 `semilla` es la **semilla maestra**. La de la compañía `i` se deriva de ella: `maestra × 1000 + i`.
 
@@ -283,6 +287,12 @@ su propia pila de deshacer.
   distinguir mayúsculas, pero se muestra como se escribió (sin los espacios). Entra al final de la
   lista con el id siguiente, con las 6 máquinas por defecto y 4 técnicos, y en el **tick actual**:
   todas las compañías tienen siempre el mismo tick. Su semilla es `maestra × 1000 + id`.
+- **Costo (Entrega 3):** cada fábrica nueva cuesta el doble que la anterior (`costoNuevaFabrica` en
+  `GET /api/simulacion`: 50.000, 100.000, 200.000…). Como no hay caja de la organización, el costo
+  se descuenta del presupuesto inicial de la fábrica nueva: su `caja` en la respuesta ya viene
+  descontada, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, `409`.
+- **Impuesto (Entrega 3):** cada 30 ticks, cada fábrica paga 2.000 por máquina de su inventario; la
+  bitácora lo registra.
 - **Máquina:** `tipo` es un código del catálogo (no distingue mayúsculas). La etiqueta debe ser única
   **dentro de su compañía** (en compañías distintas se puede repetir) y se guarda sin espacios a los
   lados y en mayúsculas. La máquina entra al final del inventario: su `indice` es el siguiente.
@@ -310,6 +320,7 @@ El `prefijo` sirve para sugerir la etiqueta siguiente (`TORNO-02`).
 | Tipo que no existe | `400` | `El tipo 'GRUA' no existe: use PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA` |
 | Nombre de compañía repetido | `409` | `Ya existe una compañía llamada Planta Norte` |
 | Etiqueta repetida en la compañía | `409` | `Ya existe una máquina con etiqueta TORNO-01 en Planta Norte` |
+| La fábrica nueva cuesta más que el presupuesto | `409` | `Una fábrica más cuesta 1600000: no alcanza el presupuesto inicial de 1000000` |
 | La compañía no existe | `404` | `No existe una compañía con id 99` |
 
 ---

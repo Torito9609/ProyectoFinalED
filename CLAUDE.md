@@ -696,7 +696,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 
 ### Impuesto y costo de las fábricas nuevas
 - **Impuesto:** cada 30 ticks, cada fábrica que no esté en quiebra paga **2.000 por máquina** de su inventario. Se cobra en el paso 7b (contabilizar) cuando `(tick + 1) % 30 == 0`.
-- **Costo de una fábrica nueva:** 50.000 la primera que se crea, y se **duplica** con cada una (100.000, 200.000, …). Como la organización no tiene caja, la fábrica nueva arranca con **presupuesto inicial − costo**. Si el costo alcanza al presupuesto, crearla responde `409`. Con los valores de hoy se pueden crear 3 fábricas más.
+- **Costo de una fábrica nueva:** 50.000 la primera que se crea, y se **duplica** con cada una (100.000, 200.000, …). Como la organización no tiene caja, la fábrica nueva arranca con **presupuesto inicial − costo**, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, crearla responde `409`. Con el presupuesto de 1.000.000 (commit E3-7) se pueden crear 5 fábricas más, así que el límite de 16 del mapa no se alcanza con estos valores. El costo de la próxima viaja en `GET /api/simulacion` (`costoNuevaFabrica` y `puedeCrearFabrica`).
 
 ### Catálogo inicial (PROVISIONAL — lo calibra Cristian midiendo partidas)
 
@@ -737,7 +737,7 @@ El margen sube con la complejidad (× 2, × 2,7 y × 3,2): conviene fabricar lo 
 - El estado de la compañía gana el almacén, la pieza seleccionada, las piezas en proceso (con la etapa y los ticks restantes), la bodega, el camión y si cada máquina está ocupada.
 - `GET /api/mapa`: el lado de la cuadrícula (los nodos se deducen de él), calles con su costo y su evento, la posición de las fábricas y la ensambladora, y cada camión con su nodo, su calle, los ticks restantes y la ruta que calculó.
 - `GET /api/ensambladora` y `PUT /api/companias/{id}/ensamble/producto`.
-- `POST /api/companias` responde además con el costo cobrado.
+- `GET /api/simulacion` trae el costo de la próxima fábrica; la `caja` de la compañía creada ya viene descontada.
 
 ### Vistas que el frontend debe agregar (requisito para el otro repositorio)
 - **Pestaña de mapa:** la ciudad en 3D con calles en cuadrícula, las fábricas, la ensambladora, las calles con evento resaltadas con su costo y los camiones moviéndose, con la ruta calculada dibujada.
@@ -788,7 +788,7 @@ Se trabaja en la rama **`entrega-3`**; `main` sigue siendo la Entrega 2 jugable.
 - E3-14. `feat: endpoints de la ensambladora`: `GET /api/ensambladora` y `PUT .../ensamble/producto`. Pruebas MockMvc.
 
 ### Hito 5 — Reglas y calibración
-- E3-10. `feat: impuesto y costo creciente de las fábricas nuevas`: pruebas del cobro cada 30 ticks y del costo que se duplica hasta el `409`; `POST /api/companias` responde con el costo cobrado.
+- E3-10. `feat: impuesto y costo creciente de las fábricas nuevas`: pruebas del cobro cada 30 ticks y del costo que se duplica hasta el `409`; el costo de la próxima fábrica en `GET /api/simulacion`.
 - E3-15. `feat: calibrar precios y tiempos midiendo partidas` (con Cristian, como el 14d).
 
 ### Hito 6 — Documentación

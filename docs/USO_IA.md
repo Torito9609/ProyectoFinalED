@@ -639,6 +639,23 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `hud/VistaEnsambladora.tsx`, `estado/useEnsambladora.ts` | IA | Una tarjeta por línea: producto, estación con barra de avance, piezas recibidas y vendidos |
 | `api/tipos.ts`, `api/cliente.ts`, `hud/Hud.tsx`, `App.tsx`, `escena/VistaMapa.tsx`, `escena/Ciudad.tsx`, CSS | IA | Tipos y cliente de la ensambladora, la pestaña y los vendidos en el mapa |
 
+### Entrega 3 — Commit E3-10: impuesto y costo creciente de las fábricas nuevas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Planta.java` | IA | El impuesto en el paso 7b y el presupuesto inicial como parámetro |
+| `modelo/Organizacion.java` | IA | El costo que se duplica, descontado del presupuesto de la fábrica nueva |
+| `modelo/ConfiguracionPlanta.java` | IA | Periodo e importe del impuesto y costo de la primera fábrica (provisionales) |
+| `api/dto/EstadoSimulacionDto.java`, `servicio/ServicioSimulacion.java` | IA | `costoNuevaFabrica` y `puedeCrearFabrica` |
+| `modelo/ImpuestoYFabricasTest.java`, `MapaTest.java`, `ControladorCreacionTest.java` | IA | Pruebas nuevas; la del límite del mapa se adaptó (el costo frena antes) |
+| `docs/API.md` | IA | El costo y el impuesto |
+
+### Entrega 3 — Frontend F15: costo de la fábrica nueva (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/FormulariosCreacion.tsx`, `hud/Dashboard.tsx`, `App.tsx`, `api/tipos.ts` | IA | El costo de la próxima fábrica en el formulario, que se deshabilita cuando ya no alcanza |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

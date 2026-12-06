@@ -160,7 +160,7 @@ public final class Planta {
      * @param semilla semilla del generador aleatorio; la misma semilla repite la simulación
      */
     public Planta(long semilla) {
-        this(0, "Planta", semilla, null, 0);
+        this(0, "Planta", semilla, null, 0, ConfiguracionPlanta.PRESUPUESTO_INICIAL);
     }
 
     /**
@@ -174,11 +174,13 @@ public final class Planta {
      * @param tickInicial   tick con que arranca. Una compañía creada a mitad de la simulación
      *                      arranca en el tick actual de la organización, para que todas las
      *                      plantas tengan siempre el mismo tick
+     * @param presupuestoInicial dinero con que arranca, y al que vuelve al reiniciar. Una fábrica
+     *                      creada después arranca con el presupuesto menos lo que costó crearla
      * @throws NullPointerException     si el nombre es nulo
      * @throws IllegalArgumentException si el tick inicial es negativo
      */
     public Planta(int idCompania, String nombre, long semilla, RankingFallos rankingGlobal,
-                  int tickInicial) {
+                  int tickInicial, long presupuestoInicial) {
         if (tickInicial < 0) {
             throw new IllegalArgumentException("El tick inicial no puede ser negativo: " + tickInicial);
         }
@@ -206,7 +208,7 @@ public final class Planta {
         this.tick = tickInicial;
         this.siguienteIdOrden = 1;
         this.modo = ModoSimulacion.AUTOMATICO;
-        this.contabilidad = new Contabilidad(ConfiguracionPlanta.PRESUPUESTO_INICIAL);
+        this.contabilidad = new Contabilidad(presupuestoInicial);
         this.numeroFallos = 0;
         this.historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
@@ -696,7 +698,8 @@ public final class Planta {
     /**
      * Paso 7b: la economía del tick.
      *
-     * <p>Cada técnico ocupado cobra su mano de obra. Desde la Entrega 3 no hay ingreso por producir:
+     * <p>Cada técnico ocupado cobra su mano de obra. Cada {@link ConfiguracionPlanta#PERIODO_IMPUESTO}
+     * ticks se cobra el impuesto, por máquina del inventario (Entrega 3). Desde la Entrega 3 no hay ingreso por producir:
      * la plata entra al vender productos en la ensambladora. Para la disponibilidad, una máquina
      * produjo si tiene una pieza y está operando o en alarma. Si la caja baja de 0, la compañía
      * entra en quiebra.</p>
@@ -714,6 +717,11 @@ public final class Planta {
             if (!tecnico.estaLibre()) {
                 contabilidad.cobrar(ConfiguracionPlanta.MANO_DE_OBRA_POR_TICK);
             }
+        }
+        if ((tick + 1) % ConfiguracionPlanta.PERIODO_IMPUESTO == 0) {
+            long impuesto = ConfiguracionPlanta.IMPUESTO_POR_MAQUINA * inventario.size();
+            contabilidad.cobrar(impuesto);
+            registrar("Impuesto: " + impuesto + " (" + inventario.size() + " máquinas)");
         }
         if (!estabaEnQuiebra && contabilidad.enQuiebra()) {
             registrar(nombre + " entra en quiebra: caja " + contabilidad.caja());

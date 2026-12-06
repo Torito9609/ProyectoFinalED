@@ -156,6 +156,18 @@ public final class ConfiguracionPlanta {
     // Almacén de materiales (Entrega 3, sección 18). Valores PROVISIONALES.
     // ---------------------------------------------------------------------------------
 
+    /** Cada cuántos ticks paga impuesto cada fábrica. */
+    public static final int PERIODO_IMPUESTO = 30;
+
+    /** Impuesto por cada máquina del inventario, cada {@link #PERIODO_IMPUESTO} ticks. */
+    public static final long IMPUESTO_POR_MAQUINA = 2_000L;
+
+    /**
+     * Lo que cuesta la primera fábrica que se crea; cada una cuesta el doble que la anterior. Se
+     * descuenta del presupuesto inicial de la fábrica nueva.
+     */
+    public static final long COSTO_PRIMERA_FABRICA = 50_000L;
+
     /** Piezas que caben en el camión de una fábrica: el umbral de envío va de 0 a este valor. */
     public static final int CAPACIDAD_CAMION = 10;
 

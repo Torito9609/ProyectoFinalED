@@ -1085,7 +1085,7 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
-| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Siguiente** |
+| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **En curso**: E3-10 hecho (2026-12-06); falta la calibración con Cristian |
 | 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
 
 **Después de la etapa F:**

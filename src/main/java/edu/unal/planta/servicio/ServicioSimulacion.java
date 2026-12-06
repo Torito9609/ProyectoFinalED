@@ -774,7 +774,8 @@ public class ServicioSimulacion {
     public synchronized EstadoSimulacionDto estadoSimulacion() {
         return new EstadoSimulacionDto(organizacion.tickActual(), organizacion.semillaMaestra(),
                 enEjecucion, organizacion.modo().name(), ConfiguracionPlanta.DURACION_PARTIDA,
-                organizacion.partidaTerminada());
+                organizacion.partidaTerminada(), organizacion.costoNuevaFabrica(),
+                organizacion.costoNuevaFabrica() < ConfiguracionPlanta.PRESUPUESTO_INICIAL);
     }
 
     /**
