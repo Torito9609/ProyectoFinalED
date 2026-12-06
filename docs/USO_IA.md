@@ -632,6 +632,13 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `api/ControladorEnsambladoraTest.java` | IA | La foto inicial y cambiar el producto (400 y 404) |
 | `docs/API.md` | IA | Sección 4g |
 
+### Entrega 3 — Frontend F14: pestaña de la ensambladora (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/VistaEnsambladora.tsx`, `estado/useEnsambladora.ts` | IA | Una tarjeta por línea: producto, estación con barra de avance, piezas recibidas y vendidos |
+| `api/tipos.ts`, `api/cliente.ts`, `hud/Hud.tsx`, `App.tsx`, `escena/VistaMapa.tsx`, `escena/Ciudad.tsx`, CSS | IA | Tipos y cliente de la ensambladora, la pestaña y los vendidos en el mapa |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

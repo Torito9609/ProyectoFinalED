@@ -36,6 +36,31 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, hito 4 — 2026-12-06 — Ensambladora y venta (E3-9, E3-14 y F14)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- `Ensambladora` con una `LineaEnsamble` por compañía: recibe las piezas del camión, arma el
+  producto elegido en una estación y lo vende; la venta entra a la caja de su compañía.
+- `GET /api/ensambladora` y `PUT .../ensamble/producto`.
+- Frontend (F14): la pestaña Ensambladora, con una tarjeta por línea, y los vendidos en el mapa.
+- **La cadena completa funciona:** material → pieza → bodega → camión con Dijkstra → ensambladora
+  → venta → caja. Vuelve a entrar plata.
+
+### Decisiones
+- Cambiar el producto no se deshace: la pila de deshacer es de la fábrica.
+- En un tick se venden a lo sumo dos productos (el que termina y uno de 0 ticks que empieza).
+
+### Verificación
+- `./mvnw test`: 183 pruebas en verde. Frontend: build y lint sin errores. En vivo, la Planta Norte
+  vendió 6 tornillos al detal en 41 ticks, y la Centro esperaba carcasa y placa para el ventilador.
+
+### Pendiente
+- Siguiente: hito 5, el impuesto y el costo creciente de las fábricas (E3-10) y la calibración con
+  Cristian (E3-15).
+
+---
+
 ## Entrega 3, hito 3 — 2026-12-06 — El camión (E3-8, E3-13 y F13)
 **Responsable:** Kevin Toro, con Claude Code.
 
@@ -1059,8 +1084,8 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
 | 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
-| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **En curso**: backend terminado (E3-9 y E3-14, 2026-12-06); falta el frontend |
-| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
+| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
+| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Siguiente** |
 | 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
 
 **Después de la etapa F:**
