@@ -139,6 +139,25 @@ public final class ConfiguracionPlanta {
     public static final List<String> NOMBRES_COMPANIAS =
             List.of("Planta Norte", "Planta Centro", "Planta Sur");
 
+    // ---------------------------------------------------------------------------------
+    // Mapa de la ciudad (Entrega 3, sección 18). Valores PROVISIONALES.
+    // ---------------------------------------------------------------------------------
+
+    /** Intersecciones por lado de la cuadrícula: 5 × 5 = 25 nodos y 40 calles. */
+    public static final int LADO_MAPA = 5;
+
+    /** Ticks que tarda un camión en recorrer una calle sin evento. */
+    public static final int COSTO_CALLE = 2;
+
+    /** Probabilidad de que en un tick aparezca un evento de tráfico en alguna calle. */
+    public static final double PROBABILIDAD_EVENTO = 0.6;
+
+    /** Costo extra máximo de un evento: suma entre 1 y este valor al costo de la calle. */
+    public static final int EXTRA_MAXIMO_EVENTO = 10;
+
+    /** Duración máxima de un evento, en ticks: dura entre 1 y este valor. */
+    public static final int DURACION_MAXIMA_EVENTO = 10;
+
     /** Nombres de los técnicos del fabricante, compartidos por todas las compañías. */
     private static final List<String> NOMBRES_TECNICOS_EXTERNOS = List.of("Fabricante 1", "Fabricante 2");
 

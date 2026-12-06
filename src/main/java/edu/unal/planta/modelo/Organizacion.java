@@ -99,6 +99,9 @@ public final class Organizacion {
     /** Árbol de segmentos: costo de toda la organización en cada tick. */
     private ArbolSegmentos historialCostos;
 
+    /** Mapa de la ciudad (Entrega 3): grafo de calles con eventos de tráfico. */
+    private Mapa mapa;
+
     /**
      * Crea la organización con las compañías de la configuración, listas para el primer tick.
      *
@@ -120,6 +123,7 @@ public final class Organizacion {
         this.siguienteSecuencia = 1;
         this.historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
+        this.mapa = new Mapa(semillaMapa(semillaMaestra));
         for (String nombre : ConfiguracionPlanta.NOMBRES_COMPANIAS) {
             crearCompania(nombre);
         }
@@ -151,6 +155,7 @@ public final class Organizacion {
      * @param nombre nombre visible; se guarda sin espacios a los lados
      * @return la compañía creada
      * @throws IllegalArgumentException si el nombre está vacío o ya existe
+     * @throws IllegalStateException    si ya no queda lugar en el mapa para otra fábrica
      * @throws NullPointerException     si el nombre es nulo
      */
     public Planta crearCompania(String nombre) {
@@ -160,6 +165,10 @@ public final class Organizacion {
         }
         if (nombres.contains(clave)) {
             throw new IllegalArgumentException("Ya existe una compañía llamada " + nombre.strip());
+        }
+        if (companias.size() >= mapa.maximoFabricas()) {
+            throw new IllegalStateException("No queda lugar en el mapa: caben "
+                    + mapa.maximoFabricas() + " fábricas");
         }
         int id = companias.size();
         Planta compania = new Planta(id, nombre.strip(), semillaCompania(semillaMaestra, id),
@@ -191,12 +200,24 @@ public final class Organizacion {
     }
 
     /**
+     * Deriva la semilla del mapa: {@code maestra × 1000 − 1}, que no coincide con la de ninguna
+     * compañía.
+     *
+     * @param semillaMaestra semilla de la organización
+     * @return semilla de los eventos de tráfico
+     */
+    public static long semillaMapa(long semillaMaestra) {
+        return semillaMaestra * FACTOR_SEMILLA - 1;
+    }
+
+    /**
      * Avanza un tick en toda la organización: ejecuta {@link Planta#tick()} en cada compañía, en el
      * orden de sus ids, e incrementa el tick de la organización.
      *
      * <p>Los fallos que clasifique cada planta actualizan su ranking y el global. Después avanzan
      * los overhauls en curso y, en modo automático, se asignan los siguientes con la regla de la
-     * cima. Al final se registra el tick en los árboles de segmentos. Si la partida ya terminó, no
+     * cima. Luego avanza el mapa (vencen y aparecen eventos de tráfico) y al final se registra el
+     * tick en los árboles de segmentos. Si la partida ya terminó, no
      * hace nada.</p>
      */
     public void tick() {
@@ -213,6 +234,7 @@ public final class Organizacion {
                 // máquina de la cima no está libre.
             }
         }
+        mapa.tick();
         registrarHistorial();
         tick++;
     }
@@ -339,7 +361,19 @@ public final class Organizacion {
         siguienteSecuencia = 1;
         historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
+        mapa = new Mapa(semillaMapa(semillaMaestra));
         tick = 0;
+    }
+
+    /**
+     * Devuelve el mapa de la ciudad.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @return el mapa
+     */
+    public Mapa mapa() {
+        return mapa;
     }
 
     /**

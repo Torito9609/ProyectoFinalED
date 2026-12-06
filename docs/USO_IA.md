@@ -510,6 +510,15 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `estructuras/GrafoTest.java` | IA | Los cinco casos de la sección 19 |
 | `estructuras/package-info.java` | IA | Se agrega el grafo a la lista de estructuras propias |
 
+### Entrega 3 — Commit E3-3: mapa de la ciudad con eventos de tráfico
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Mapa.java` y `modelo/EventoVial.java` | IA | Cuadrícula de 5 × 5 sobre `Grafo`, eventos de tráfico y ubicación de fábricas y ensambladora, según la sección 18 |
+| `modelo/Organizacion.java` | IA | El mapa con su semilla derivada, su paso en el tick, el reinicio y el límite de fábricas |
+| `modelo/ConfiguracionPlanta.java` | IA | Constantes del mapa (provisionales) |
+| `modelo/MapaTest.java` | IA | Los tres casos de la sección 19 y el límite de fábricas |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
