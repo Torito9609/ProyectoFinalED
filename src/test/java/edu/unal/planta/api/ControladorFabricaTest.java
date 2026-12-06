@@ -65,6 +65,19 @@ class ControladorFabricaTest {
         comprar("{\"material\": \"METAL\", \"cantidad\": 21}").andExpect(status().isConflict());
     }
 
+    @Test
+    @DisplayName("cambiar el umbral del camión; fuera de 0 a 10 responde 400")
+    void umbralDelCamion() throws Exception {
+        mvc.perform(put("/api/companias/0/camion/umbral")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"umbral\": 3}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.camion.umbral").value(3))
+                .andExpect(jsonPath("$.camion.estado").value("EN_FABRICA"));
+        mvc.perform(put("/api/companias/0/camion/umbral")
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"umbral\": 11}"))
+                .andExpect(status().isBadRequest());
+    }
+
     private ResultActions pieza(String cuerpo) throws Exception {
         return mvc.perform(put("/api/companias/0/pieza")
                 .contentType(MediaType.APPLICATION_JSON).content(cuerpo));

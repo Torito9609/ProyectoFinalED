@@ -17,11 +17,12 @@ import java.util.List;
  * @param nodoEnsambladora intersección donde está la ensambladora
  * @param calles           todas las calles, por id
  * @param fabricas         la fábrica de cada compañía, por id de compañía
+ * @param camiones         el camión de cada compañía, por id de compañía
  * @author Cristian Robayo
  * @author Kevin Toro
  */
 public record MapaDto(int lado, int nodoEnsambladora, List<CalleDto> calles,
-                      List<FabricaMapaDto> fabricas) {
+                      List<FabricaMapaDto> fabricas, List<CamionDto> camiones) {
 
     /**
      * Copia el estado del mapa.
@@ -45,11 +46,13 @@ public record MapaDto(int lado, int nodoEnsambladora, List<CalleDto> calles,
                     extra[id], ticks[id]));
         }
         List<FabricaMapaDto> fabricas = new ArrayList<>();
+        List<CamionDto> camiones = new ArrayList<>();
         for (int id = 0; id < organizacion.companias().size(); id++) {
             fabricas.add(new FabricaMapaDto(id, organizacion.compania(id).nombre(),
                     mapa.nodoFabrica(id)));
+            camiones.add(CamionDto.desde(id, organizacion.compania(id).camion()));
         }
         return new MapaDto(mapa.lado(), mapa.nodoEnsambladora(), List.copyOf(calles),
-                List.copyOf(fabricas));
+                List.copyOf(fabricas), List.copyOf(camiones));
     }
 }

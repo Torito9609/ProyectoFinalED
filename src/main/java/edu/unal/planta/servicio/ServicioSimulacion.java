@@ -320,6 +320,25 @@ public class ServicioSimulacion {
     }
 
     /**
+     * Cambia el umbral de envío del camión de una compañía. No se deshace.
+     *
+     * @param idCompania id de la compañía
+     * @param umbral     de 0 (no sale nunca) a la capacidad del camión
+     * @return el estado de la compañía después del cambio
+     * @throws NoEncontradoException    si la compañía no existe
+     * @throws IllegalArgumentException si falta el umbral o está fuera de rango
+     * @throws IllegalStateException    si la compañía está en quiebra
+     */
+    public synchronized EstadoPlantaDto cambiarUmbralCamion(int idCompania, Integer umbral) {
+        Planta planta = buscarCompania(idCompania);
+        if (umbral == null) {
+            throw new IllegalArgumentException("Falta el umbral");
+        }
+        planta.cambiarUmbralCamion(umbral);
+        return EstadoPlantaDto.desde(planta, enEjecucion);
+    }
+
+    /**
      * Revierte la última acción del operador en una compañía, la de la cima de su pila.
      *
      * <p>Si el comando ya no se puede revertir porque la simulación cambió el estado, el modelo lo

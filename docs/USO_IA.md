@@ -598,6 +598,15 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/ConfiguracionPlanta.java` | IA | Capacidad del camión y umbral inicial |
 | `modelo/CamionTest.java` | IA | Viaje completo, no recalcula dentro de una calle, sale al llegar al umbral y umbral 0 |
 
+### Entrega 3 — Commit E3-13: endpoints del camión
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/dto/CamionDto.java`, `api/dto/UmbralDto.java` | IA | El camión en el mapa y en el estado de la compañía |
+| `api/ControladorFabrica.java`, `servicio/ServicioSimulacion.java`, `api/dto/MapaDto.java`, `api/dto/EstadoPlantaDto.java` | IA | `PUT .../camion/umbral` y los camiones en `GET /api/mapa` |
+| Pruebas MockMvc | IA | Umbral válido y fuera de rango; los camiones en el mapa |
+| `docs/API.md` | IA | Camiones en la sección 4e y umbral en la 4f |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

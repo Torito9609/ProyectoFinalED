@@ -40,6 +40,8 @@ class ControladorMapaTest {
                 .andExpect(jsonPath("$.calles.length()").value(40))
                 .andExpect(jsonPath("$.calles[0].costo").value(2))
                 .andExpect(jsonPath("$.fabricas.length()").value(3))
-                .andExpect(jsonPath("$.fabricas[0].nodo").value(0));
+                .andExpect(jsonPath("$.fabricas[0].nodo").value(0))
+                .andExpect(jsonPath("$.camiones.length()").value(3))
+                .andExpect(jsonPath("$.camiones[0].estado").value("EN_FABRICA"));
     }
 }

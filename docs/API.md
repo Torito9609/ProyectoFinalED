@@ -203,7 +203,8 @@ pero no opera y todas sus acciones responden `409`.
   "piezasEnProceso": [
     { "id": 1, "tipo": "EJE", "indiceMaquina": 1, "ticksRestantes": 3, "etapasPendientes": 1 }
   ],
-  "bodega": ["EJE", "EJE"]
+  "bodega": ["EJE", "EJE"],
+  "camion": { "idCompania": 0, "estado": "EN_FABRICA", "umbral": 5, "carga": [], "...": "..." }
 }
 ```
 
@@ -460,8 +461,8 @@ el del peor tick de la organización.
 El mapa es un **grafo**: una cuadrícula de `lado × lado` intersecciones (nodos) unidas por calles
 (aristas). Lo que cuesta recorrer una calle, en ticks, es su peso: 2 sin evento. En cada tick, con
 probabilidad 0,6, aparece un **evento de tráfico** en una calle al azar que le suma entre 1 y 10
-durante 1 a 10 ticks. Los camiones (a partir del hito 3) eligen su ruta con Dijkstra sobre estos
-costos.
+durante 1 a 10 ticks. Los camiones eligen su ruta con **Dijkstra** sobre estos costos, y la
+recalculan cada vez que llegan a una intersección.
 
 **`Mapa`** (ejemplo recortado):
 
@@ -477,6 +478,15 @@ costos.
     { "idCompania": 0, "nombre": "Planta Norte", "nodo": 0 },
     { "idCompania": 1, "nombre": "Planta Centro", "nodo": 4 },
     { "idCompania": 2, "nombre": "Planta Sur", "nodo": 20 }
+  ],
+  "camiones": [
+    { "idCompania": 0, "estado": "DE_IDA", "umbral": 5, "carga": ["EJE", "EJE", "EJE", "EJE", "EJE"],
+      "nodoActual": 1, "nodoSiguiente": 6, "calleActual": 3, "ticksRestantes": 1, "destino": 12,
+      "ruta": [1, 6, 7, 12], "piezasEntregadas": 0 },
+    { "idCompania": 1, "estado": "EN_FABRICA", "umbral": 5, "carga": [], "nodoActual": -1,
+      "nodoSiguiente": -1, "calleActual": -1, "ticksRestantes": 0, "destino": -1, "ruta": [],
+      "piezasEntregadas": 0 },
+    "..."
   ]
 }
 ```
@@ -489,6 +499,15 @@ costos.
   `costo = 2 + extraEvento`.
 - La ensambladora está en el centro y las fábricas en el borde, primero las esquinas. Caben **16
   fábricas**: crear la 17 responde `409`.
+- **Camiones** (uno por compañía, en el orden de sus ids):
+  - `EN_FABRICA`: estacionado en el nodo de su fábrica (`nodoActual = -1`). Sale cuando la bodega
+    tiene al menos `umbral` piezas, y se lleva las primeras (la bodega es FIFO).
+  - `DE_IDA` y `DE_REGRESO`: si `calleActual ≥ 0`, va de `nodoActual` a `nodoSiguiente` por esa
+    calle y le faltan `ticksRestantes`; para dibujarlo en medio, la fracción recorrida es
+    `1 − ticksRestantes / costo` de la calle (el costo con que entró puede ser distinto si después
+    apareció un evento: basta con acotarla entre 0 y 1).
+  - `ruta` es el último camino que calculó Dijkstra, desde `nodoActual` hasta `destino`. Cambia
+    cuando el camión llega a una intersección y un evento hizo más barato otro camino.
 
 ---
 
@@ -499,6 +518,7 @@ costos.
 | `GET` | `/api/catalogo` | — | `Catalogo` | — |
 | `PUT` | `/api/companias/{id}/pieza` | `{ "tipo": "EJE" }` o `{ "tipo": null }` | `EstadoPlanta` | Sí |
 | `POST` | `/api/companias/{id}/materiales` | `{ "material": "METAL", "cantidad": 10 }` | `EstadoPlanta` | No |
+| `PUT` | `/api/companias/{id}/camion/umbral` | `{ "umbral": 5 }` | `EstadoPlanta` | No |
 
 Una fábrica compra **material** y fabrica la **pieza seleccionada**. Cada pieza gasta su material al
 entrar y recorre las máquinas de su **ruta** en orden: en cada etapa la máquina toma la carga de la
@@ -510,6 +530,8 @@ pieza va a la **bodega** (tope 60; si está llena, la pieza se pierde).
   Si es la misma que ya fabrica, no se apila nada. En la pila aparece como `"Pieza: ninguna → Eje"`.
 - **Materiales:** se cobran de la caja. `409` si se pasa del tope del almacén (50 por material), si
   no alcanza la caja o si la compañía está en quiebra; `400` si la cantidad no es positiva.
+- **Umbral del camión:** de 0 (no sale nunca) a 10, la capacidad del camión; fuera de rango, `400`.
+  Al reiniciar vuelve a 5.
 
 **`Catalogo`** (ejemplo recortado):
 
@@ -541,6 +563,7 @@ pieza va a la **bodega** (tope 60; si está llena, la pieza se pierde).
 | `piezasEnProceso` | `ArrayList`; cada pieza guarda sus etapas en una **cola FIFO** | En orden de entrada. `indiceMaquina` es dónde está; `ticksRestantes = 0` significa que terminó su etapa y espera la máquina siguiente |
 | `bodega` | **Cola FIFO** con tope | De la más antigua (la primera que se lleva el camión) a la más reciente |
 | `maquinas[i].ocupada` | — | Si la máquina tiene una pieza adentro |
+| `camion` | — | El camión de la fábrica, con los mismos campos que en `GET /api/mapa` |
 
 ---
 
