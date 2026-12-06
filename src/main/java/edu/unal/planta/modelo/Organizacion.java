@@ -235,8 +235,47 @@ public final class Organizacion {
             }
         }
         mapa.tick();
+        moverCamiones();
         registrarHistorial();
         tick++;
+    }
+
+    /**
+     * Paso de los camiones (Entrega 3), en el orden de las compañías. Un camión en su fábrica sale si
+     * la bodega llegó al umbral, con las primeras piezas (la bodega es FIFO). Después se mueve con
+     * Dijkstra. Al llegar a la ensambladora descarga y emprende el regreso en el mismo tick; al
+     * volver, queda estacionado. El camión de una compañía en quiebra no se mueve.
+     *
+     * <p>Hasta el commit E3-9, las piezas entregadas solo se anotan en la bitácora: la ensambladora
+     * que las recibe todavía no existe.</p>
+     *
+     * <p>Complejidad: O(c · (V + E) log V) en el peor caso, si todos los camiones llegan a una
+     * intersección en el mismo tick.</p>
+     */
+    private void moverCamiones() {
+        for (int id = 0; id < companias.size(); id++) {
+            Planta planta = companias.get(id);
+            if (planta.enQuiebra()) {
+                continue;
+            }
+            Camion camion = planta.camion();
+            int nodoFabrica = mapa.nodoFabrica(id);
+            if (camion.debeSalir(planta.piezasEnBodega())) {
+                camion.salir(planta.sacarDeBodega(camion.umbral()), nodoFabrica, mapa.nodoEnsambladora());
+                planta.registrar("El camión sale con " + camion.carga().size() + " piezas");
+            }
+            if (!camion.mover(mapa)) {
+                continue;
+            }
+            if (camion.estado() == EstadoCamion.DE_IDA) {
+                List<TipoPieza> entregadas = camion.descargar(nodoFabrica);
+                planta.registrar("El camión entregó " + entregadas.size() + " piezas en la ensambladora");
+                camion.mover(mapa);
+            } else {
+                camion.estacionar();
+                planta.registrar("El camión volvió a la fábrica");
+            }
+        }
     }
 
     /**

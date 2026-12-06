@@ -149,6 +149,9 @@ public final class Planta {
     /** Número de la próxima pieza que entra a la línea. */
     private int siguienteIdPieza;
 
+    /** El camión de la fábrica (Entrega 3). Lo mueve la organización, que es la dueña del mapa. */
+    private final Camion camion;
+
     /**
      * Crea una planta suelta, sin organización: la planta única de la Entrega 1.
      *
@@ -213,6 +216,7 @@ public final class Planta {
         this.enProceso = new ArrayList<>();
         this.bodega = new ArrayDeque<>();
         this.siguienteIdPieza = 1;
+        this.camion = new Camion();
         registrar("Planta iniciada con semilla " + semilla);
     }
 
@@ -786,6 +790,7 @@ public final class Planta {
         enProceso.clear();
         bodega.clear();
         siguienteIdPieza = 1;
+        camion.reiniciar();
         // El modo no se toca: reiniciar en medio de una demostración en manual sigue en manual.
         registrar("Planta reiniciada con semilla " + semilla + " (modo " + modo.descripcion() + ")");
         notificar();
@@ -1162,6 +1167,51 @@ public final class Planta {
      */
     void ingresar(long monto) {
         contabilidad.ingresar(monto);
+    }
+
+    /**
+     * Saca las primeras piezas de la bodega, en orden de llegada: las que se lleva el camión.
+     *
+     * <p>Complejidad: O(k): {@code k} veces {@code poll}, O(1) cada una.</p>
+     *
+     * @param cuantas cuántas sacar; si hay menos, saca las que haya
+     * @return las piezas, de la más antigua a la más reciente
+     */
+    List<TipoPieza> sacarDeBodega(int cuantas) {
+        List<TipoPieza> sacadas = new ArrayList<>();
+        while (sacadas.size() < cuantas && !bodega.isEmpty()) {
+            sacadas.add(bodega.poll());
+        }
+        return sacadas;
+    }
+
+    /** @return cuántas piezas hay en la bodega */
+    int piezasEnBodega() {
+        return bodega.size();
+    }
+
+    /**
+     * Devuelve el camión de la fábrica.
+     *
+     * @return el camión
+     */
+    public Camion camion() {
+        return camion;
+    }
+
+    /**
+     * Cambia el umbral de envío del camión: sale cuando la bodega tiene al menos esas piezas; con 0 no
+     * sale nunca. No se deshace: es un ajuste, como el modo.
+     *
+     * @param umbral de 0 a {@link ConfiguracionPlanta#CAPACIDAD_CAMION}
+     * @throws IllegalArgumentException si está fuera de rango
+     * @throws IllegalStateException    si la compañía está en quiebra
+     */
+    public void cambiarUmbralCamion(int umbral) {
+        exigirEnOperacion();
+        camion.cambiarUmbral(umbral);
+        registrar("Umbral del camión: " + umbral);
+        notificar();
     }
 
     /**
@@ -1556,7 +1606,7 @@ public final class Planta {
      *
      * @param mensaje qué pasó
      */
-    private void registrar(String mensaje) {
+    void registrar(String mensaje) {
         bitacora.addLast("Tick " + tick + ": " + mensaje);
         while (bitacora.size() > ConfiguracionPlanta.MAX_LINEAS_BITACORA) {
             bitacora.removeFirst();

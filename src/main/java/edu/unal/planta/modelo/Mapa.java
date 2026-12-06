@@ -139,6 +139,15 @@ public final class Mapa {
         return grafo.caminoMasCorto(origen, destino);
     }
 
+    /**
+     * @param a un nodo
+     * @param b un vecino suyo
+     * @return el id de la calle que los une, o -1 si no son vecinos
+     */
+    public int calleEntre(int a, int b) {
+        return grafo.calleEntre(a, b);
+    }
+
     /** @return intersecciones por lado */
     public int lado() {
         return lado;

@@ -1033,7 +1033,7 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
 | 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
 | 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
-| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Siguiente** |
+| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **En curso**: E3-8 hecho (2026-12-06) |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
 | 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |

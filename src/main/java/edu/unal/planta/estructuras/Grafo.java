@@ -149,6 +149,26 @@ public final class Grafo {
     }
 
     /**
+     * Busca la calle que une dos nodos vecinos.
+     *
+     * <p>Complejidad: O(grado de {@code a}): se recorre la lista de adyacencia de {@code a}.</p>
+     *
+     * @param a un nodo
+     * @param b el otro
+     * @return el id de la calle, o -1 si no son vecinos
+     * @throws IndexOutOfBoundsException si {@code a} no existe
+     */
+    public int calleEntre(int a, int b) {
+        validarNodo(a);
+        for (Arista arista : adyacencia.get(a)) {
+            if (arista.destino() == b) {
+                return arista.idCalle();
+            }
+        }
+        return -1;
+    }
+
+    /**
      * Devuelve el número de nodos.
      *
      * <p>Complejidad: O(1).</p>

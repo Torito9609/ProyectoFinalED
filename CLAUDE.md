@@ -664,6 +664,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
   - en un nodo: si es el destino, actúa. Si no, corre Dijkstra desde ese nodo, toma el primer paso de la ruta y entra en esa calle con el costo **que tiene en ese momento**. Un evento que aparece después no afecta a un camión que ya está en la calle.
 - **Al llegar a la ensambladora** descarga en la línea de su compañía en el mismo tick y emprende el regreso, otra vez con Dijkstra. Al llegar a la fábrica queda `EN_FABRICA`.
 - El camión de una compañía en quiebra no se mueve. Viajar no cuesta dinero (por ahora): el castigo de una mala ruta es que las piezas tardan más en venderse.
+- **Dónde vive (commit E3-8):** el camión es de la compañía, así que lo guarda la `Planta` y su estado viaja en el DTO de la compañía. Lo **mueve la `Organizacion`**, que es la dueña del mapa. Para entrar a la primera calle del camino, el grafo da `calleEntre(a, b)`, O(grado). Hasta el E3-9, las piezas entregadas solo se anotan en la bitácora. El umbral es un ajuste, no una acción: no se deshace, y al reiniciar vuelve a 5.
 
 ### Materiales y almacén
 - Enum **`Material`**: `METAL`, `POLIMERO`, `ELECTRONICO`.

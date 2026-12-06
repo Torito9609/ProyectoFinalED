@@ -588,6 +588,16 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `escena/Almacenes.tsx`, `escena/Bodega.tsx`, `escena/PiezaModelo.tsx` | IA | Los objetos del diorama |
 | `api/tipos.ts`, `api/cliente.ts`, `estado/usePlanta.ts`, `App.tsx`, `escena/Escena.tsx`, `hud/Hud.tsx`, `hud/PanelMaquina.tsx`, `reglas.ts`, `colores.ts`, CSS | IA | Tipos y cliente de la Entrega 3; se quita el control de carga |
 
+### Entrega 3 — Commit E3-8: camión que viaja con Dijkstra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Camion.java`, `modelo/EstadoCamion.java` | IA | Salir, moverse recalculando en cada nodo, descargar y volver |
+| `modelo/Planta.java`, `modelo/Organizacion.java` | IA | El camión de cada fábrica, sacar de la bodega, el umbral y el paso de los camiones en el tick |
+| `estructuras/Grafo.java`, `modelo/Mapa.java` | IA | `calleEntre(a, b)` |
+| `modelo/ConfiguracionPlanta.java` | IA | Capacidad del camión y umbral inicial |
+| `modelo/CamionTest.java` | IA | Viaje completo, no recalcula dentro de una calle, sale al llegar al umbral y umbral 0 |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

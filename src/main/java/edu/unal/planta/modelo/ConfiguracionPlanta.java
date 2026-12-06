@@ -156,6 +156,12 @@ public final class ConfiguracionPlanta {
     // Almacén de materiales (Entrega 3, sección 18). Valores PROVISIONALES.
     // ---------------------------------------------------------------------------------
 
+    /** Piezas que caben en el camión de una fábrica: el umbral de envío va de 0 a este valor. */
+    public static final int CAPACIDAD_CAMION = 10;
+
+    /** Umbral de envío con que arranca el camión: sale cuando la bodega tiene al menos estas piezas. */
+    public static final int UMBRAL_CAMION_INICIAL = 5;
+
     /** Unidades máximas de cada material en el almacén de una fábrica. */
     public static final int TOPE_MATERIAL = 50;
 
