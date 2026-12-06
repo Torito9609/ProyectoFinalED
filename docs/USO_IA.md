@@ -535,6 +535,13 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `escena/Ciudad.tsx`, `escena/VistaMapa.tsx`, `hud/PanelMapa.tsx`, `estado/useMapa.ts` | IA | La ciudad en 3D con las calles del grafo, los eventos y su panel de cifras |
 | `api/tipos.ts`, `api/cliente.ts`, `colores.ts`, `App.tsx`, `hud/Hud.tsx`, CSS | IA | Tipos y cliente de `GET /api/mapa`, colores de los eventos y la pestaña "Mapa" |
 
+### Entrega 3 — Commit E3-4: catálogo de materiales, piezas y productos
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Material.java`, `Etapa.java`, `TipoPieza.java`, `TipoProducto.java` | IA | El catálogo provisional de la sección 18, con `EnumMap` para recetas y materiales |
+| `modelo/CatalogoTest.java` | IA | La regla contra el bloqueo mutuo |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
