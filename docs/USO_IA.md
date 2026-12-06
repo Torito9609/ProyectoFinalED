@@ -607,6 +607,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | Pruebas MockMvc | IA | Umbral válido y fuera de rango; los camiones en el mapa |
 | `docs/API.md` | IA | Camiones en la sección 4e y umbral en la 4f |
 
+### Entrega 3 — Frontend F13: camiones con su ruta de Dijkstra (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `escena/Ciudad.tsx`, `hud/PanelMapa.tsx` | IA | Cada camión en la calle según lo recorrido, con su ruta punteada, y el panel de camiones |
+| `escena/Camion.tsx` | IA | Color, giro y escala opcionales, para reusar el modelo del camión del fabricante |
+| `escena/Escena.tsx`, `hud/PanelBodega.tsx`, `App.tsx`, `api/*`, `estado/usePlanta.ts`, `colores.ts` | IA | Camión estacionado junto a la bodega y umbral de envío |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

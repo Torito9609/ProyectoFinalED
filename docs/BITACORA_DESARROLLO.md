@@ -36,6 +36,31 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, hito 3 — 2026-12-06 — El camión (E3-8, E3-13 y F13)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- `Camion`: sale cuando la bodega llega al umbral, con las primeras piezas; va a la ensambladora
+  recalculando la ruta con Dijkstra en cada intersección; descarga, vuelve y se estaciona.
+- `PUT .../camion/umbral`, y los camiones en `GET /api/mapa` y en el estado de la compañía.
+- Frontend (F13): los camiones en el mapa con su ruta punteada, el panel de camiones, el camión
+  estacionado junto a la bodega y el umbral de envío.
+
+### Decisiones
+- El camión lo guarda la `Planta` (es de la compañía) y lo mueve la `Organizacion` (es la dueña
+  del mapa). El grafo ganó `calleEntre(a, b)`, O(grado), para entrar a la primera calle del camino.
+- Al entrar a una calle, el camión toma su costo de ese momento; un evento posterior no lo afecta.
+  En la demostración se vio: un camión siguió por una calle que pasó a costar 11 después de entrar.
+- Hasta el E3-9, las piezas entregadas solo se anotan en la bitácora.
+
+### Verificación
+- `./mvnw test`: 178 pruebas en verde. Frontend: build y lint sin errores, y capturas en vivo.
+
+### Pendiente
+- Siguiente: hito 4, la ensambladora con una línea por compañía (E3-9 y E3-14).
+
+---
+
 ## Entrega 3, hito 2 — 2026-12-06 — Material y piezas (E3-4 a E3-7, E3-12 y F12)
 **Responsable:** Kevin Toro, con Claude Code.
 
@@ -1033,8 +1058,8 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
 | 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
 | 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
-| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **En curso**: backend terminado (E3-8 y E3-13, 2026-12-06); falta el frontend |
-| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
+| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
+| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Siguiente** |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
 | 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
 
