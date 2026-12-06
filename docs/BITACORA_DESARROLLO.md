@@ -36,6 +36,32 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, hito 5 — 2026-12-06 — Reglas y calibración (E3-10, F15 y E3-15)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-10: impuesto cada 30 ticks por máquina, y cada fábrica nueva cuesta el doble que la anterior
+  (descontado de su presupuesto inicial). F15: el formulario de crear compañía muestra el costo.
+- E3-15: calibración con `herramientas/Calibracion.java`. Kevin decidió hacerla sin esperar a
+  Cristian. Las mediciones están en la sección 18 de `CLAUDE.md`, "Calibración".
+
+### Decisiones
+- Impuesto 1.000 por máquina; precios 2.500 / 30.000 / 60.000; presupuesto 500.000.
+- El límite de 16 fábricas del mapa ya no se alcanza: el costo creciente frena antes (4 fábricas
+  más con 500.000). La prueba del límite pasó a revisar el mapa directamente.
+
+### Incidencias
+- Con el presupuesto en 500.000, una prueba de reemplazo volvió a quebrar la compañía. Se resolvió
+  dándole caja de sobra a la organización de prueba en modo manual, como a las de overhaul.
+
+### Verificación
+- `./mvnw test`: 185 pruebas en verde. Frontend: build y lint sin errores.
+
+### Pendiente
+- Siguiente: hito 6, el documento explicativo (E3-16) y el cierre de la documentación (E3-17).
+
+---
+
 ## Entrega 3, hito 4 — 2026-12-06 — Ensambladora y venta (E3-9, E3-14 y F14)
 **Responsable:** Kevin Toro, con Claude Code.
 
@@ -1043,6 +1069,7 @@ todavía no se han aprobado.
 | 2026-12-06 | 8 y 16 (cambiar la carga) | Se quita la acción de cambiar la carga; la carga la fija la etapa de la pieza, y la pila deshace el cambio de pieza seleccionada | Con la carga fijada por la pieza, la palanca del jugador perdía sentido | **Aprobada** por Kevin |
 | 2026-12-06 | 16, «Economía» | Se quita el ingreso por producir de cada máquina; la plata entra al vender productos en la ensambladora | La producción ahora son piezas concretas que se venden | **Aprobada** por Kevin; la calibración del 14d se rehace en el E3-15 |
 | 2026-12-06 | 16, «Valores iniciales» (presupuesto) | El presupuesto inicial sube de 300.000 a 1.000.000 | Desde el E3-7 no hay ingreso por tick; sin esto, las pruebas de overhaul y reemplazo quebraban la compañía a mitad de camino | **Implementada**, provisional hasta el E3-15 |
+| 2026-12-06 | 18 (economía de la Entrega 3) | Calibración: impuesto 1.000, precios 2.500 / 30.000 / 60.000 y presupuesto 500.000 | Con los valores provisionales ninguna estrategia ganaba plata, y con 1.000.000 nada corría peligro | **Aprobada** por Kevin; la hizo él, sin esperar a Cristian |
 | 2026-10-18 | 6, campo «color» de `Prioridad` | El color se guarda como entero `0xRRGGBB`, no como `java.awt.Color` | La sección 4 prohíbe que el modelo importe `java.awt`. El modelo define el color y la vista lo convierte | **Implementada**; resuelve una contradicción entre las secciones 4 y 6 |
 
 ---
@@ -1085,8 +1112,8 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
-| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **En curso**: E3-10 hecho (2026-12-06); falta la calibración con Cristian |
-| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
+| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Terminado** (2026-12-06), con el frontend (F15) |
+| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **Siguiente** |
 
 **Después de la etapa F:**
 

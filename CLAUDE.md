@@ -683,7 +683,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 - **Cómo se evita el bloqueo mutuo:** una pieza en la máquina A que espera una máquina B, mientras otra pieza en B espera a A, se quedarían así para siempre. La regla: **toda ruta visita los tipos de máquina en el orden del enum `TipoMaquina`** (PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA), sin repetir tipo. Así, en el grafo de espera ("la pieza en A espera a B"), las flechas siempre van hacia un tipo mayor, el grafo no tiene ciclos y nunca hay bloqueo, aunque se cambie de pieza con piezas adentro. Una prueba revisa que el catálogo cumple la regla. **Este argumento va en el documento explicativo**: es otro uso de grafos.
 - **Una máquina con pieza** no está libre para el overhaul (se suma a la definición de "libre" de la sección 16), y no se puede reemplazar: responde `409`. Una pieza en una máquina que falla espera hasta que la reparen.
 - **Ingresos:** se quita el ingreso por producir de cada máquina (sección 16, "Economía"). Ahora la plata entra solo al **vender productos**. La disponibilidad cuenta como "produjo" a una máquina con pieza que avanzó en el tick.
-- **Presupuesto inicial: 1.000.000** (commit E3-7; antes 300.000, PROVISIONAL). Sin ingreso por tick, el capital inicial tiene que alcanzar hasta las primeras ventas. Se calibra en el E3-15.
+- **Presupuesto inicial: 500.000** (calibrado en el E3-15; en el E3-7 había subido de 300.000 a 1.000.000). Sin ingreso por tick, el capital inicial tiene que alcanzar hasta las primeras ventas.
 
 ### Ensambladora (simplificada)
 - Una sola, en el nodo central, con una **`LineaEnsamble` por compañía** (índice = id de la compañía). Cada línea tiene:
@@ -695,10 +695,10 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 - **Commit E3-9:** las líneas van en un `ArrayList` con índice = id de la compañía (O(1)), como las compañías. Cambiar el producto **no se deshace**: la pila de deshacer es de la fábrica. La línea de una compañía en quiebra no trabaja. En un tick se pueden vender a lo sumo dos productos: el que termina y uno de 0 ticks que empieza.
 
 ### Impuesto y costo de las fábricas nuevas
-- **Impuesto:** cada 30 ticks, cada fábrica que no esté en quiebra paga **2.000 por máquina** de su inventario. Se cobra en el paso 7b (contabilizar) cuando `(tick + 1) % 30 == 0`.
-- **Costo de una fábrica nueva:** 50.000 la primera que se crea, y se **duplica** con cada una (100.000, 200.000, …). Como la organización no tiene caja, la fábrica nueva arranca con **presupuesto inicial − costo**, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, crearla responde `409`. Con el presupuesto de 1.000.000 (commit E3-7) se pueden crear 5 fábricas más, así que el límite de 16 del mapa no se alcanza con estos valores. El costo de la próxima viaja en `GET /api/simulacion` (`costoNuevaFabrica` y `puedeCrearFabrica`).
+- **Impuesto:** cada 30 ticks, cada fábrica que no esté en quiebra paga **1.000 por máquina** de su inventario (E3-15; antes 2.000). Se cobra en el paso 7b (contabilizar) cuando `(tick + 1) % 30 == 0`.
+- **Costo de una fábrica nueva:** 50.000 la primera que se crea, y se **duplica** con cada una (100.000, 200.000, …). Como la organización no tiene caja, la fábrica nueva arranca con **presupuesto inicial − costo**, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, crearla responde `409`. Con el presupuesto de 500.000 (E3-15) se pueden crear 4 fábricas más, así que el límite de 16 del mapa no se alcanza con estos valores. El costo de la próxima viaja en `GET /api/simulacion` (`costoNuevaFabrica` y `puedeCrearFabrica`).
 
-### Catálogo inicial (PROVISIONAL — lo calibra Cristian midiendo partidas)
+### Catálogo (calibrado en el commit E3-15)
 
 | Material | Precio por unidad |
 |---|---|
@@ -716,11 +716,25 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 
 | Producto | Piezas | Ticks | Precio | Costo de material |
 |---|---|---|---|---|
-| Tornillos al detal | 1 tornillo | 0 | 2.000 | 1.000 |
-| Ventilador | carcasa + eje + placa | 3 | 20.000 | 7.400 |
-| Motor | rotor + eje + carcasa + placa | 5 | 40.000 | 12.400 |
+| Tornillos al detal | 1 tornillo | 0 | 2.500 | 1.000 |
+| Ventilador | carcasa + eje + placa | 3 | 30.000 | 7.400 |
+| Motor | rotor + eje + carcasa + placa | 5 | 60.000 | 12.400 |
 
-El margen sube con la complejidad (× 2, × 2,7 y × 3,2): conviene fabricar lo difícil, pero exige cambiar de pieza a tiempo y llenar la bodega con la mezcla correcta.
+El margen sube con la complejidad (× 2,5, × 4 y × 4,8): conviene fabricar lo difícil, pero exige cambiar de pieza a tiempo y llenar la bodega con la mezcla correcta. Los precios de materiales y los tiempos de las etapas no cambiaron en la calibración.
+
+### Calibración (commit E3-15, 6 de diciembre)
+Se hizo con `herramientas/Calibracion.java`, que juega partidas completas con estrategias fijas (5 semillas × 3 compañías × 1000 ticks, mantenimiento en automático). Las estrategias fabrican siempre la pieza de su receta de la que menos tienen y reponen el material cuando baja de 10.
+
+**Con los valores provisionales, ninguna estrategia ganaba plata** (todas terminaban bajo el millón inicial). El impuesto se llevaba unos 396 mil por partida, y la mano de obra de las reparaciones crece con la carga de las piezas difíciles (unos 174 fallos por compañía con motores). Cambios: impuesto 2.000 → **1.000**; precios 2.000 / 20.000 / 40.000 → **2.500 / 30.000 / 60.000**; presupuesto 1.000.000 → **500.000**, para que haya tensión.
+
+| Estrategia (caja final promedio) | Umbral del camión 10 | Umbral 5 | Umbral 3 |
+|---|---|---|---|
+| Nada | 6 mil | 6 mil | 6 mil |
+| Tornillos al detal | 0,50 M (empata) | 0,17 M | quiebran 11/15 |
+| Ventiladores | 1,11 M | 1,06 M | quiebran 9/15 |
+| Motores | 1,45 M | 1,49 M | 0,65 M |
+
+Lo que muestra: no hacer nada deja la caja casi en 0; lo complejo paga más; y **el umbral del camión es una decisión que importa**: con un umbral bajo el camión viaja casi vacío (un viaje ida y vuelta tarda unos 18 ticks) y la venta se frena. El overhaul sigue sin medirse en esta calibración (queda como en el 14d).
 
 ### Orden del tick de la organización (reemplaza al de la sección 16)
 1. El tick de cada planta (pasos 1–7b, con el 5b nuevo).
@@ -789,7 +803,7 @@ Se trabaja en la rama **`entrega-3`**; `main` sigue siendo la Entrega 2 jugable.
 
 ### Hito 5 — Reglas y calibración
 - E3-10. `feat: impuesto y costo creciente de las fábricas nuevas`: pruebas del cobro cada 30 ticks y del costo que se duplica hasta el `409`; el costo de la próxima fábrica en `GET /api/simulacion`.
-- E3-15. `feat: calibrar precios y tiempos midiendo partidas` (con Cristian, como el 14d).
+- E3-15. `feat: calibrar precios y tiempos midiendo partidas`: la hizo Kevin con `herramientas/Calibracion.java` (ver "Calibración" en la sección 18).
 
 ### Hito 6 — Documentación
 - E3-16. `docs: documento explicativo de la Entrega 3`.

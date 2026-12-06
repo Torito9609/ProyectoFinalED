@@ -656,6 +656,15 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 |---|---|---|
 | `hud/FormulariosCreacion.tsx`, `hud/Dashboard.tsx`, `App.tsx`, `api/tipos.ts` | IA | El costo de la próxima fábrica en el formulario, que se deshabilita cuando ya no alcanza |
 
+### Entrega 3 — Commit E3-15: calibración midiendo partidas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `herramientas/Calibracion.java` | IA | Juega partidas con estrategias fijas y mide caja, ventas, fallos y quiebras. Kevin pidió hacer la calibración con él, sin esperar a Cristian |
+| `modelo/ConfiguracionPlanta.java`, `modelo/TipoProducto.java` | IA | Impuesto 1.000, precios 2.500 / 30.000 / 60.000 y presupuesto 500.000, elegidos con las mediciones |
+| `modelo/OrganizacionTest.java`, `modelo/ImpuestoYFabricasTest.java` | IA | Caja de sobra para la organización en manual; el impuesto con su constante |
+| `CLAUDE.md` (sección 18), `docs/API.md` | IA | Tabla de la calibración y valores nuevos |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

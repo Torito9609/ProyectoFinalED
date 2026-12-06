@@ -291,7 +291,7 @@ su propia pila de deshacer.
   `GET /api/simulacion`: 50.000, 100.000, 200.000…). Como no hay caja de la organización, el costo
   se descuenta del presupuesto inicial de la fábrica nueva: su `caja` en la respuesta ya viene
   descontada, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, `409`.
-- **Impuesto (Entrega 3):** cada 30 ticks, cada fábrica paga 2.000 por máquina de su inventario; la
+- **Impuesto (Entrega 3):** cada 30 ticks, cada fábrica paga 1.000 por máquina de su inventario; la
   bitácora lo registra.
 - **Máquina:** `tipo` es un código del catálogo (no distingue mayúsculas). La etiqueta debe ser única
   **dentro de su compañía** (en compañías distintas se puede repetir) y se guarda sin espacios a los
@@ -320,7 +320,7 @@ El `prefijo` sirve para sugerir la etiqueta siguiente (`TORNO-02`).
 | Tipo que no existe | `400` | `El tipo 'GRUA' no existe: use PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA` |
 | Nombre de compañía repetido | `409` | `Ya existe una compañía llamada Planta Norte` |
 | Etiqueta repetida en la compañía | `409` | `Ya existe una máquina con etiqueta TORNO-01 en Planta Norte` |
-| La fábrica nueva cuesta más que el presupuesto | `409` | `Una fábrica más cuesta 1600000: no alcanza el presupuesto inicial de 1000000` |
+| La fábrica nueva cuesta más que el presupuesto | `409` | `Una fábrica más cuesta 800000: no alcanza el presupuesto inicial de 500000` |
 | La compañía no existe | `404` | `No existe una compañía con id 99` |
 
 ---
@@ -557,7 +557,7 @@ pieza va a la **bodega** (tope 60; si está llena, la pieza se pierde).
   ],
   "productos": [
     { "codigo": "VENTILADOR", "descripcion": "Ventilador",
-      "piezas": { "EJE": 1, "CARCASA": 1, "PLACA": 1 }, "ticks": 3, "precio": 20000 },
+      "piezas": { "EJE": 1, "CARCASA": 1, "PLACA": 1 }, "ticks": 3, "precio": 30000 },
     "..."
   ],
   "topeMaterial": 50,

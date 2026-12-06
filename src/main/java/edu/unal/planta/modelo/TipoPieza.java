@@ -14,7 +14,7 @@ import java.util.Map;
  * espera una máquina de un tipo "mayor" que la que ocupa, el grafo de espera no tiene ciclos y dos
  * piezas nunca se quedan esperándose entre sí. Una prueba revisa que el catálogo la cumple.</p>
  *
- * <p>Los valores son PROVISIONALES: los calibra el equipo midiendo partidas (commit E3-15).</p>
+ * <p>Los valores no cambiaron en la calibración del commit E3-15: se ajustaron los precios de venta.</p>
  */
 public enum TipoPieza {
 

@@ -348,6 +348,10 @@ class OrganizacionTest {
     private static Organizacion organizacionEnManual() {
         Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
         organizacion.cambiarModo(ModoSimulacion.MANUAL);
+        // Estas pruebas pagan overhauls y reemplazos sin vender nada: caja de sobra para no quebrar.
+        for (Planta compania : organizacion.companias()) {
+            compania.ingresar(10_000_000);
+        }
         return organizacion;
     }
 

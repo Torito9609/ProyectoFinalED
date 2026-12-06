@@ -9,21 +9,22 @@ import java.util.Map;
  * {@code CLAUDE.md}). Un producto de 0 ticks se vende en el mismo tick: así funciona la venta
  * directa de una pieza.
  *
- * <p>Los valores son PROVISIONALES: los calibra el equipo midiendo partidas (commit E3-15). El
- * margen sube con la complejidad: el motor deja más que los tornillos.</p>
+ * <p>Los precios se calibraron en el commit E3-15 jugando partidas con
+ * {@code herramientas/Calibracion.java}: los tornillos apenas empatan, y lo complejo paga más (el motor
+ * deja más que el ventilador). Antes: 2.000, 20.000 y 40.000.</p>
  */
 public enum TipoProducto {
 
     /** Venta directa: un tornillo se vende como está. */
-    TORNILLOS_AL_DETAL("Tornillos al detal", Map.of(TipoPieza.TORNILLO, 1), 0, 2_000),
+    TORNILLOS_AL_DETAL("Tornillos al detal", Map.of(TipoPieza.TORNILLO, 1), 0, 2_500),
 
     /** Carcasa, eje y placa. */
     VENTILADOR("Ventilador", Map.of(TipoPieza.CARCASA, 1, TipoPieza.EJE, 1, TipoPieza.PLACA, 1),
-            3, 20_000),
+            3, 30_000),
 
     /** Rotor, eje, carcasa y placa. */
     MOTOR("Motor", Map.of(TipoPieza.ROTOR, 1, TipoPieza.EJE, 1, TipoPieza.CARCASA, 1,
-            TipoPieza.PLACA, 1), 5, 40_000);
+            TipoPieza.PLACA, 1), 5, 60_000);
 
     private final String descripcion;
     private final Map<TipoPieza, Integer> piezas;

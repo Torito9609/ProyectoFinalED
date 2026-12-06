@@ -3,7 +3,7 @@ package edu.unal.planta.modelo;
 /**
  * Materiales que una fábrica compra para hacer piezas (sección 18 de {@code CLAUDE.md}).
  *
- * <p>El precio es PROVISIONAL: lo calibra el equipo midiendo partidas (commit E3-15).</p>
+ * <p>Los precios no cambiaron en la calibración del commit E3-15: se ajustaron los de venta.</p>
  */
 public enum Material {
 

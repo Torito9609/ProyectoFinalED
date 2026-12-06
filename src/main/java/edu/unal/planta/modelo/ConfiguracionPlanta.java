@@ -109,8 +109,11 @@ public final class ConfiguracionPlanta {
     // de 350 fallos y las máquinas un 15 % del tiempo en alarma (5 semillas × 3 compañías).
     // ---------------------------------------------------------------------------------
 
-    /** Dinero con que arranca cada compañía: unos 100 ticks de ingreso de la planta. */
-    public static final long PRESUPUESTO_INICIAL = 1_000_000L;
+    /**
+     * Dinero con que arranca cada compañía (calibrado en el E3-15). Sin ingreso por tick, es lo que
+     * hay hasta las primeras ventas: una compañía que no hace nada termina la partida casi en 0.
+     */
+    public static final long PRESUPUESTO_INICIAL = 500_000L;
 
     // Desde el E3-7 (Entrega 3) ya no hay ingreso por producir: la plata entra al vender productos
     // en la ensambladora. Una máquina en alarma sigue trabajando a media capacidad (commit 14c),
@@ -159,8 +162,8 @@ public final class ConfiguracionPlanta {
     /** Cada cuántos ticks paga impuesto cada fábrica. */
     public static final int PERIODO_IMPUESTO = 30;
 
-    /** Impuesto por cada máquina del inventario, cada {@link #PERIODO_IMPUESTO} ticks. */
-    public static final long IMPUESTO_POR_MAQUINA = 2_000L;
+    /** Impuesto por cada máquina del inventario, cada {@link #PERIODO_IMPUESTO} ticks (E3-15: antes 2.000). */
+    public static final long IMPUESTO_POR_MAQUINA = 1_000L;
 
     /**
      * Lo que cuesta la primera fábrica que se crea; cada una cuesta el doble que la anterior. Se

@@ -21,7 +21,7 @@ class ImpuestoYFabricasTest {
         assertEquals(ConfiguracionPlanta.PRESUPUESTO_INICIAL, planta.caja(), "todavía no paga");
 
         planta.tick();
-        assertEquals(ConfiguracionPlanta.PRESUPUESTO_INICIAL - 6 * 2_000, planta.caja());
+        assertEquals(ConfiguracionPlanta.PRESUPUESTO_INICIAL - 6 * ConfiguracionPlanta.IMPUESTO_POR_MAQUINA, planta.caja());
     }
 
     @Test
