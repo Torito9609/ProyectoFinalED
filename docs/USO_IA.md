@@ -580,6 +580,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `api/ControladorFabricaTest.java` y pruebas ajustadas | IA | Tres pruebas nuevas; se borra la del endpoint de la carga y se adaptan dos que la usaban |
 | `docs/API.md` | IA | Sección 4f y aviso del cambio incompatible |
 
+### Entrega 3 — Frontend F12: piezas, almacenes y bodega (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/SelectorPieza.tsx`, `hud/PanelAlmacen.tsx`, `hud/PanelBodega.tsx`, `estado/useCatalogo.ts` | IA | Selector de pieza con receta y ruta, compra de material y bodega en orden FIFO |
+| `escena/Almacenes.tsx`, `escena/Bodega.tsx`, `escena/PiezaModelo.tsx` | IA | Los objetos del diorama |
+| `api/tipos.ts`, `api/cliente.ts`, `estado/usePlanta.ts`, `App.tsx`, `escena/Escena.tsx`, `hud/Hud.tsx`, `hud/PanelMaquina.tsx`, `reglas.ts`, `colores.ts`, CSS | IA | Tipos y cliente de la Entrega 3; se quita el control de carga |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

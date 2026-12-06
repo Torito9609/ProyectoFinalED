@@ -36,6 +36,38 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, hito 2 — 2026-12-06 — Material y piezas (E3-4 a E3-7, E3-12 y F12)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- Catálogo de materiales, piezas y productos; almacén con compra; pieza seleccionada que se puede
+  deshacer; el paso 5b, en el que las piezas recorren las máquinas hasta la bodega; sus endpoints.
+- Frontend (F12): selector de pieza, almacenes con compra, cada pieza sobre su máquina y la bodega.
+
+### Decisiones
+- Una máquina sin pieza tiene carga 0 y no falla. Se quitaron el ingreso por carga y la acción de
+  cambiar la carga (comando, endpoint y control del frontend).
+- El presupuesto inicial sube a 1.000.000 (provisional): sin ingreso por tick, el capital tiene que
+  alcanzar hasta las primeras ventas.
+- `ComandoOperador.maquina()` puede ser `null`: cambiar la pieza actúa sobre la fábrica.
+
+### Incidencias
+- Al quitar el ingreso, una prueba de reemplazo se quedó en un **ciclo infinito**: la compañía
+  quebraba y se congelaba, y la máquina nunca volvía a operar. Se resolvió con el presupuesto mayor
+  y dando caja de sobra en las pruebas de overhaul.
+- Se borraron 3 pruebas de la Entrega 2: las dos del ingreso por carga y la del endpoint de la
+  carga (Kevin aprobó dejarlas así). Se adaptaron 10 que dependían de fallos al azar, de la caja
+  inicial o de cambiar la carga.
+
+### Verificación
+- `./mvnw test`: 173 pruebas en verde. Frontend: `npm run build` y `npm run lint` sin errores, y
+  capturas con el backend y el frontend corriendo.
+
+### Pendiente
+- Siguiente: hito 3, el camión con Dijkstra (E3-8 y E3-13).
+
+---
+
 ## Entrega 3, hito 1 — 2026-12-06 — La ciudad (E3-2, E3-3 y E3-11)
 **Responsable:** Kevin Toro, con Claude Code.
 
@@ -1000,8 +1032,8 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 |---|---|---|---|
 | 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
 | 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
-| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **En curso**: backend terminado (E3-4 a E3-7 y E3-12, 2026-12-06); falta el frontend |
-| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | Pendiente |
+| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
+| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Siguiente** |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
 | 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
