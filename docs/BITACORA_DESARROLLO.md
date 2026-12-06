@@ -59,7 +59,9 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 ### Pendiente
 - Revisión del documento explicativo por el equipo.
 - Video de la Entrega 3.
-- Integrar `entrega-3` en `main` en los dos repositorios, y crear la etiqueta (con permiso).
+- ~~Integrar `entrega-3` en `main` en los dos repositorios, y crear la etiqueta.~~ Hecho el
+  6 de diciembre, con permiso de Kevin: merge `--no-ff` (backend `d7a8c7b`, frontend `ce61b48`),
+  etiqueta `entrega-3` en los dos y las ramas `entrega-3` borradas.
 - Detalle visual: en el mapa, la etiqueta de un camión se encima a veces con la de la ensambladora.
 - Opcional: un script de la API para la guía D, con números exactos.
 

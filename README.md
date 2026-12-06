@@ -187,10 +187,10 @@ La interfaz Swing de la Entrega 1 se retiró del código. Ella y su manual se co
 
 ## Flujo de trabajo con Git
 
-El trabajo de las entregas 1 y 2 está integrado en `main`, que es la rama que se entrega y la que debe
-compilar siempre. Las ramas de trabajo (`desarrollo` en la Entrega 1 y `entrega-2` en la Entrega 2) se
-borraron al cerrar la Entrega 2. Cada entrega queda marcada con una etiqueta (`entrega-1`). La Entrega
-3 se trabaja en la rama `entrega-3`, en los dos repositorios, hasta integrarla en `main`.
+El trabajo de las tres entregas está integrado en `main`, que es la rama que se entrega y la que debe
+compilar siempre. Las ramas de trabajo (`desarrollo` en la Entrega 1, `entrega-2` y `entrega-3`) se
+borraron al cerrar cada entrega. Las entregas quedan marcadas con etiquetas: `entrega-1` y `entrega-3`
+(la Entrega 2 es `main` justo antes del merge de la Entrega 3).
 
 Para trabajo nuevo:
 
@@ -255,7 +255,7 @@ respalda a [`docs/USO_IA.md`](docs/USO_IA.md).
 | Manual de usuario de la Entrega 2 (versión web) | Listo |
 | Video de la Entrega 2 | Pendiente |
 
-**Entrega 3** (rama `entrega-3`; el avance detallado está en `docs/BITACORA_DESARROLLO.md`):
+**Entrega 3** (integrada en `main`, etiqueta `entrega-3`; el avance detallado está en `docs/BITACORA_DESARROLLO.md`):
 
 | Entregable | Estado |
 |---|---|

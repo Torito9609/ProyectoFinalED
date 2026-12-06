@@ -5,7 +5,7 @@ Equipo: **Cristian Robayo** y **Kevin Toro**.
 
 Este documento es la fuente de verdad del diseño. Cualquier cambio de decisión se registra aquí antes de implementarlo.
 
-**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **La Entrega 3 (final) está terminada en la rama `entrega-3`** de los dos repositorios (6 de diciembre de 2026), pendiente de integrar en `main`: grafos, con un mapa de la ciudad por donde viajan camiones con Dijkstra, y la cadena material → pieza → producto. Su diseño está en la sección 18 y su plan por hitos en la sección 19. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
+**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **La Entrega 3 (final) está cerrada e integrada en `main`** de los dos repositorios (6 de diciembre de 2026; etiqueta `entrega-3` y la rama `entrega-3` borrada): grafos, con un mapa de la ciudad por donde viajan camiones con Dijkstra, y la cadena material → pieza → producto. Su diseño está en la sección 18 y su plan por hitos en la sección 19. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
 
 ---
 
@@ -762,7 +762,7 @@ Lo que muestra: no hacer nada deja la caja casi en 0; lo complejo paga más; y *
 
 ## 19. Entrega 3: plan de commits, por hitos
 
-Se trabaja en la rama **`entrega-3`**; `main` sigue siendo la Entrega 2 jugable. Mismas reglas que la sección 17: un commit a la vez, pruebas en verde y revisión manual antes del siguiente. Los números llevan el prefijo **E3-** para no confundirlos con los de la Entrega 2.
+Se trabajó en la rama **`entrega-3`** (ya integrada en `main` y borrada; la entrega queda en la etiqueta `entrega-3`). Mismas reglas que la sección 17: un commit a la vez, pruebas en verde y revisión manual antes del siguiente. Los números llevan el prefijo **E3-** para no confundirlos con los de la Entrega 2.
 
 **Hitos (decisión del 6 de diciembre):** los commits se agrupan en hitos **verticales**. Cada hito deja un pedazo de la cadena funcionando de punta a punta (modelo probado, su endpoint y algo que el frontend puede mostrar), en vez de hacer todo el modelo y después toda la API. **Al cerrar cada hito:** pruebas en verde, resumen y pausa para revisión (y QA con el frontend si el equipo quiere). Los números identifican cada commit; el orden de ejecución es el de los hitos.
 
