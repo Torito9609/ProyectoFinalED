@@ -131,6 +131,9 @@ public final class Planta {
      */
     private final Map<Material, Integer> almacen;
 
+    /** Pieza que fabrica la planta (Entrega 3), o {@code null} si no fabrica ninguna. */
+    private TipoPieza piezaSeleccionada;
+
     /**
      * Crea una planta suelta, sin organización: la planta única de la Entrega 1.
      *
@@ -653,6 +656,7 @@ public final class Planta {
         historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         puntajeDelTick = 0;
         llenarAlmacenInicial();
+        piezaSeleccionada = null;
         // El modo no se toca: reiniciar en medio de una demostración en manual sigue en manual.
         registrar("Planta reiniciada con semilla " + semilla + " (modo " + modo.descripcion() + ")");
         notificar();
@@ -693,7 +697,8 @@ public final class Planta {
             return;
         }
         ComandoOperador comando = pilaDeshacer.pop();
-        if (inventario.get(comando.maquina().indice()) != comando.maquina()) {
+        Maquina maquina = comando.maquina();
+        if (maquina != null && inventario.get(maquina.indice()) != maquina) {
             // El comando guarda la máquina vieja; en su índice ya hay otra, la del reemplazo.
             registrar("Descartado, la máquina fue reemplazada: " + comando.descripcion());
         } else if (comando.sePuedeDeshacer()) {
@@ -994,6 +999,28 @@ public final class Planta {
      */
     public int existencias(Material material) {
         return almacen.get(material);
+    }
+
+    /**
+     * Devuelve la pieza que fabrica la planta.
+     *
+     * @return la pieza seleccionada, o {@code null} si no fabrica ninguna
+     */
+    public TipoPieza piezaSeleccionada() {
+        return piezaSeleccionada;
+    }
+
+    /**
+     * Cambia la pieza que fabrica la planta. Lo llama {@link
+     * edu.unal.planta.modelo.comandos.CambiarPiezaSeleccionada}: para que la acción se pueda
+     * deshacer, el operador debe pasar por {@link #ejecutar}, no llamar este método.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @param pieza pieza nueva, o {@code null} para no fabricar ninguna
+     */
+    public void cambiarPiezaSeleccionada(TipoPieza pieza) {
+        piezaSeleccionada = pieza;
     }
 
     /** Quita los espacios a los lados y pasa a mayúsculas. */

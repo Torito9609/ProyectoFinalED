@@ -550,6 +550,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/ConfiguracionPlanta.java` | IA | Tope y cantidad inicial de material (provisionales) |
 | `modelo/AlmacenTest.java` | IA | La compra y el tope |
 
+### Entrega 3 — Commit E3-6: pieza seleccionada que se puede deshacer
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/comandos/CambiarPiezaSeleccionada.java` | IA | Comando deshacible sobre la fábrica |
+| `modelo/comandos/ComandoOperador.java`, `modelo/Planta.java` | IA | `maquina()` puede ser `null`; la pieza seleccionada en la planta |
+| `modelo/PiezaSeleccionadaTest.java` | IA | Cambiar dos veces y deshacer dos veces |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

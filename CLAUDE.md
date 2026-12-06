@@ -672,7 +672,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 
 ### Piezas: el recorrido por las máquinas
 - Catálogo en el enum **`TipoPieza`**: materiales que gasta y **ruta**, una lista de `Etapa(tipoMaquina, carga, ticks)`.
-- **Pieza seleccionada** por fábrica: un `TipoPieza` o **ninguna**. Con ninguna no entran piezas nuevas, pero las que ya están adentro terminan. Cambiar la selección **se puede deshacer** (comando `CambiarPiezaSeleccionada`, que reemplaza a `CambiarCargaMaquina` en la pila), con el mismo caso borde de la sección 8.
+- **Pieza seleccionada** por fábrica: un `TipoPieza` o **ninguna**. Con ninguna no entran piezas nuevas, pero las que ya están adentro terminan. Cambiar la selección **se puede deshacer** (comando `CambiarPiezaSeleccionada`, que reemplaza a `CambiarCargaMaquina` en la pila), con el mismo caso borde de la sección 8. Es el primer comando que no actúa sobre una máquina: su `maquina()` devuelve `null`.
 - `Maquina` gana la marca **`ocupada`**. Una máquina está **disponible** si está OPERANDO y no está ocupada. Las etapas piden un **tipo** de máquina, no una máquina: se toma la primera disponible de ese tipo en el orden del inventario, O(n).
 - **La carga la pone la pieza:** al entrar a una etapa, la máquina toma la carga de esa etapa, y al liberarse vuelve a **0**. Una máquina sin pieza tiene carga 0 y, con la fórmula de la sección 7, **no falla**. El preventivo sigue contando por calendario (no cambia).
 - **Paso 5b del tick de la planta (producir)**, después de avanzar los trabajos y antes de los preventivos. Va en los dos modos:
@@ -772,9 +772,9 @@ Se trabaja en la rama **`entrega-3`**; `main` sigue siendo la Entrega 2 jugable.
 ### Hito 2 — Material y piezas
 - E3-4. `feat: catálogo de materiales, piezas y productos`: `Material`, `Etapa`, `TipoPieza` y `TipoProducto`. Prueba: toda ruta respeta el orden de `TipoMaquina` (la regla contra el bloqueo mutuo).
 - E3-5. `feat: almacén de materiales y compra`: prueba de la compra, el tope y la caja insuficiente.
-- E3-6. `feat: pieza seleccionada que se puede deshacer`: `CambiarPiezaSeleccionada`; se quita `CambiarCargaMaquina`. Prueba de deshacer.
+- E3-6. `feat: pieza seleccionada que se puede deshacer`: `CambiarPiezaSeleccionada`. Como actúa sobre la fábrica y no sobre una máquina, su `maquina()` devuelve `null`, y `deshacer` solo revisa el reemplazo cuando hay máquina. Prueba de deshacer. (`CambiarCargaMaquina` se quita en el E3-12, junto con el endpoint que lo usa.)
 - E3-7. `feat: las piezas recorren las máquinas`: `PiezaEnProceso`, el paso 5b, la marca `ocupada`, la carga de la etapa, la bodega y el fin del ingreso por carga. **Aquí se adaptan las pruebas del tick que contaban con máquinas cargadas desde el inicio.** Pruebas: una pieza hace su ruta completa y llega a la bodega, espera si la siguiente máquina está ocupada, una máquina sin pieza no falla, y la bodega llena pierde la pieza.
-- E3-12. `feat: endpoints del catálogo, la pieza y los materiales`: `GET /api/catalogo`, `PUT .../pieza`, `POST .../materiales`, el estado de la compañía con almacén, piezas en proceso y bodega; **se quita `PUT .../carga`**. Pruebas MockMvc.
+- E3-12. `feat: endpoints del catálogo, la pieza y los materiales`: `GET /api/catalogo`, `PUT .../pieza`, `POST .../materiales`, el estado de la compañía con almacén, piezas en proceso y bodega; **se quitan `PUT .../carga` y el comando `CambiarCargaMaquina`**, con sus pruebas. Pruebas MockMvc.
 
 ### Hito 3 — El camión
 - E3-8. `feat: camión que viaja con Dijkstra`: pruebas: sale al llegar al umbral con las primeras piezas, recalcula solo al llegar a un nodo, esquiva una calle con evento, y descarga y regresa.
