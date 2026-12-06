@@ -126,6 +126,12 @@ public final class Planta {
     private int puntajeDelTick;
 
     /**
+     * Almacén de materiales (Entrega 3): unidades de cada material. Es un {@code EnumMap}, un
+     * arreglo indexado por el ordinal del material: consultar y actualizar en O(1).
+     */
+    private final Map<Material, Integer> almacen;
+
+    /**
      * Crea una planta suelta, sin organización: la planta única de la Entrega 1.
      *
      * <p>Es la compañía 0, se llama "Planta" y no tiene ranking global.</p>
@@ -184,6 +190,8 @@ public final class Planta {
         this.historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.puntajeDelTick = 0;
+        this.almacen = new EnumMap<>(Material.class);
+        llenarAlmacenInicial();
         registrar("Planta iniciada con semilla " + semilla);
     }
 
@@ -644,6 +652,7 @@ public final class Planta {
         historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         puntajeDelTick = 0;
+        llenarAlmacenInicial();
         // El modo no se toca: reiniciar en medio de una demostración en manual sigue en manual.
         registrar("Planta reiniciada con semilla " + semilla + " (modo " + modo.descripcion() + ")");
         notificar();
@@ -926,6 +935,65 @@ public final class Planta {
         }
         notificar();
         return nueva;
+    }
+
+    // ---------------------------------------------------------------------------------
+    // Almacén de materiales (Entrega 3)
+    // ---------------------------------------------------------------------------------
+
+    /** Deja cada material en la cantidad inicial de la configuración. */
+    private void llenarAlmacenInicial() {
+        for (Material material : Material.values()) {
+            almacen.put(material, ConfiguracionPlanta.MATERIAL_INICIAL);
+        }
+    }
+
+    /**
+     * Compra unidades de un material: las cobra de la caja y las suma al almacén.
+     *
+     * <p>No se puede deshacer: es dinero que ya salió.</p>
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @param material material a comprar
+     * @param cantidad unidades; debe ser positiva
+     * @throws IllegalArgumentException si la cantidad no es positiva
+     * @throws IllegalStateException    si la compañía está en quiebra, si se pasaría del tope del
+     *                                  almacén o si no alcanza la caja
+     * @throws NullPointerException     si el material es nulo
+     */
+    public void comprarMaterial(Material material, int cantidad) {
+        Objects.requireNonNull(material, "Falta el material");
+        if (cantidad <= 0) {
+            throw new IllegalArgumentException("La cantidad debe ser positiva: " + cantidad);
+        }
+        exigirEnOperacion();
+        int nuevas = almacen.get(material) + cantidad;
+        if (nuevas > ConfiguracionPlanta.TOPE_MATERIAL) {
+            throw new IllegalStateException("No cabe: el almacén de " + material.descripcion()
+                    + " tiene " + almacen.get(material) + " de " + ConfiguracionPlanta.TOPE_MATERIAL);
+        }
+        long costo = material.precio() * cantidad;
+        if (costo > contabilidad.caja()) {
+            throw new IllegalStateException("No alcanza la caja: la compra cuesta " + costo
+                    + " y hay " + contabilidad.caja());
+        }
+        contabilidad.cobrar(costo);
+        almacen.put(material, nuevas);
+        registrar("Compra: " + cantidad + " de " + material.descripcion() + " por " + costo);
+        notificar();
+    }
+
+    /**
+     * Devuelve cuántas unidades hay de un material.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @param material el material
+     * @return unidades en el almacén
+     */
+    public int existencias(Material material) {
+        return almacen.get(material);
     }
 
     /** Quita los espacios a los lados y pasa a mayúsculas. */

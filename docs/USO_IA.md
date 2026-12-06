@@ -542,6 +542,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/Material.java`, `Etapa.java`, `TipoPieza.java`, `TipoProducto.java` | IA | El catálogo provisional de la sección 18, con `EnumMap` para recetas y materiales |
 | `modelo/CatalogoTest.java` | IA | La regla contra el bloqueo mutuo |
 
+### Entrega 3 — Commit E3-5: almacén de materiales y compra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Planta.java` | IA | El almacén (`EnumMap`), su llenado inicial al crear y al reiniciar, `comprarMaterial` y `existencias` |
+| `modelo/ConfiguracionPlanta.java` | IA | Tope y cantidad inicial de material (provisionales) |
+| `modelo/AlmacenTest.java` | IA | La compra y el tope |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

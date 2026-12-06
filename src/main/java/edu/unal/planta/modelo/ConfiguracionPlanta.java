@@ -158,6 +158,16 @@ public final class ConfiguracionPlanta {
     /** Duración máxima de un evento, en ticks: dura entre 1 y este valor. */
     public static final int DURACION_MAXIMA_EVENTO = 10;
 
+    // ---------------------------------------------------------------------------------
+    // Almacén de materiales (Entrega 3, sección 18). Valores PROVISIONALES.
+    // ---------------------------------------------------------------------------------
+
+    /** Unidades máximas de cada material en el almacén de una fábrica. */
+    public static final int TOPE_MATERIAL = 50;
+
+    /** Unidades de cada material con que arranca una fábrica. */
+    public static final int MATERIAL_INICIAL = 20;
+
     /** Nombres de los técnicos del fabricante, compartidos por todas las compañías. */
     private static final List<String> NOMBRES_TECNICOS_EXTERNOS = List.of("Fabricante 1", "Fabricante 2");
 
