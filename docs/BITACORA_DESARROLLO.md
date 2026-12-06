@@ -1113,7 +1113,7 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Terminado** (2026-12-06), con el frontend (F15) |
-| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **Siguiente** |
+| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **En curso**: E3-16 hecho (2026-12-06) |
 
 **Después de la etapa F:**
 

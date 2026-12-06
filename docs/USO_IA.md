@@ -665,6 +665,12 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/OrganizacionTest.java`, `modelo/ImpuestoYFabricasTest.java` | IA | Caja de sobra para la organización en manual; el impuesto con su constante |
 | `CLAUDE.md` (sección 18), `docs/API.md` | IA | Tabla de la calibración y valores nuevos |
 
+### Entrega 3 — Commit E3-16: documento explicativo
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `docs/DOCUMENTO_EXPLICATIVO.md` (tercera parte, secciones 20 a 28) | IA | Redactada sobre el diseño de la sección 18 de `CLAUDE.md` y el código real; **pendiente de revisión del equipo** |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

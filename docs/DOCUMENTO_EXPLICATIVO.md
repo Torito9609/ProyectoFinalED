@@ -1,6 +1,6 @@
 # Por qué y cómo se usó cada estructura de datos
 
-**Simulador de Monitoreo y Mantenimiento de Planta** — Entregas 1 y 2.
+**Simulador de Monitoreo y Mantenimiento de Planta** — Entregas 1, 2 y 3.
 Curso Estructuras de Datos — Universidad Nacional de Colombia.
 Equipo: Cristian Robayo y Kevin Toro.
 
@@ -35,6 +35,18 @@ la sección 8 lista las pruebas que lo respaldan.
 17. [Cómo interactúan las estructuras en un tick de la organización](#17-cómo-interactúan-las-estructuras-en-un-tick-de-la-organización)
 18. [Pruebas de la Entrega 2](#18-pruebas-de-la-entrega-2)
 19. [Tabla resumen de complejidades de la Entrega 2](#19-tabla-resumen-de-complejidades-de-la-entrega-2)
+
+**Tercera parte — Entrega 3**
+
+20. [Introducción a la Entrega 3](#20-introducción-a-la-entrega-3)
+21. [Grafo — el mapa de la ciudad](#21-grafo--el-mapa-de-la-ciudad)
+22. [Dijkstra — la ruta del camión](#22-dijkstra--la-ruta-del-camión)
+23. [El grafo de espera — por qué nunca hay bloqueo mutuo](#23-el-grafo-de-espera--por-qué-nunca-hay-bloqueo-mutuo)
+24. [Colas FIFO — la ruta de cada pieza y la bodega](#24-colas-fifo--la-ruta-de-cada-pieza-y-la-bodega)
+25. [Arreglos indexados por enum y arreglos dinámicos](#25-arreglos-indexados-por-enum-y-arreglos-dinámicos)
+26. [Cómo interactúan las estructuras en un tick de la Entrega 3](#26-cómo-interactúan-las-estructuras-en-un-tick-de-la-entrega-3)
+27. [Pruebas de la Entrega 3](#27-pruebas-de-la-entrega-3)
+28. [Tabla resumen de complejidades de la Entrega 3](#28-tabla-resumen-de-complejidades-de-la-entrega-3)
 
 ---
 
@@ -1291,3 +1303,334 @@ k = elementos devueltos.
 estructuras lineales solo tocan sus extremos. Los árboles cambian O(1) por **O(log n)** a cambio de
 algo que una estructura lineal no da: **el orden siempre listo** (ranking), **el mejor elemento sin
 ordenar todo** (montículo) y **resúmenes de cualquier rango sin recorrerlo** (árbol de segmentos).
+
+---
+
+# Tercera parte — Entrega 3
+
+> La Entrega 3 debía **incluir grafos**. Las fábricas (las compañías de la Entrega 2) ahora compran
+> material y fabrican **piezas**, que recorren una secuencia de máquinas. Las piezas terminadas
+> esperan en una **bodega**, y un **camión** las lleva por un **mapa de la ciudad** hasta una
+> **ensambladora**, que arma **productos** y los vende. El mapa es un grafo, y el camión elige su
+> ruta con **Dijkstra**. Las estructuras de las dos primeras partes no cambiaron; lo que sigue son
+> las nuevas, con el mismo formato.
+
+---
+
+## 20. Introducción a la Entrega 3
+
+### Qué se agregó
+
+```
+comprar material → almacén ─┐
+pieza seleccionada ─────────┴→ la pieza recorre sus máquinas → bodega (cola, tope 60)
+  → camión (Dijkstra por el mapa) → ensambladora, línea de la compañía → producto → venta → caja
+```
+
+- Un **mapa** de 5 × 5 intersecciones unidas por calles. Cada calle cuesta 2 ticks, y los **eventos de
+  tráfico** la encarecen un tiempo.
+- **Materiales** (metal, polímero, electrónico) que cada fábrica compra y guarda en un almacén.
+- **Piezas** (tornillo, eje, carcasa, placa, rotor): cada una gasta material y recorre una **ruta** de
+  máquinas. La carga de cada máquina la pone la etapa de la pieza; sin pieza, la máquina tiene carga 0
+  y no falla.
+- Una **bodega** por fábrica y un **camión** que sale cuando la bodega llega a un umbral.
+- Una **ensambladora** con una **línea por compañía**, que arma ventiladores y motores y los vende.
+- Un **impuesto** cada 30 ticks y un **costo** que se duplica por cada fábrica nueva.
+
+### Resumen
+
+| Estructura | Implementación | Uso | Dónde está |
+|---|---|---|---|
+| Grafo ponderado no dirigido | **`Grafo`, propio**, con lista de adyacencia | Mapa de la ciudad | `estructuras/Grafo`, dentro de `Mapa.grafo` |
+| Montículo dentro de Dijkstra | `PriorityQueue` con descarte perezoso | La ruta más barata del camión | `Grafo.caminoMasCorto` |
+| Grafo de espera (sin construirlo) | El orden de `TipoMaquina` | Garantizar que nunca hay bloqueo mutuo | `TipoPieza`, probado en `CatalogoTest` |
+| Cola FIFO | `ArrayDeque<Etapa>` | Etapas que le faltan a cada pieza | `PiezaEnProceso.etapasPendientes` |
+| Cola FIFO con tope | `ArrayDeque<TipoPieza>` | Bodega de piezas terminadas | `Planta.bodega` |
+| Arreglo indexado por enum | `EnumMap` | Almacén, recetas, inventario y ventas de la ensambladora | `Planta.almacen`, `TipoPieza`, `TipoProducto`, `LineaEnsamble` |
+| Arreglo dinámico | `ArrayList` | Eventos de tráfico, piezas en proceso, líneas de la ensambladora | `Mapa.eventos`, `Planta.enProceso`, `Ensambladora.lineas` |
+
+### El mismo criterio
+
+**El jugador decide _qué_ hacer y _cuándo_; la estructura decide _cuál_ elemento sale.** El jugador
+elige la pieza, compra material, fija el umbral del camión y elige el producto. No elige qué piezas
+se lleva el camión (salen las primeras de la bodega, que es FIFO), ni por dónde va (lo decide
+Dijkstra), ni a qué máquina pasa una pieza (la primera disponible del tipo que pide su etapa).
+
+---
+
+## 21. Grafo — el mapa de la ciudad
+
+**Implementación: propia**, la clase `estructuras/Grafo`. Java no trae grafos, igual que no traía una
+cola circular que sobrescriba ni un árbol de segmentos. La clase es genérica: no sabe de calles ni de
+camiones, solo de nodos numerados y aristas con peso. `modelo/Mapa` la usa para la ciudad.
+
+### El problema que resuelve
+
+Un camión tiene que ir de su fábrica a la ensambladora y volver, por una ciudad donde **el costo de
+las calles cambia** con el tráfico. Hace falta representar qué intersección se conecta con cuál y
+cuánto cuesta cada calle, y poder preguntar "¿cuál es el camino más barato de aquí a allá, **ahora**?".
+
+### Cómo funciona
+
+- **Nodos:** las intersecciones, numeradas de 0 a V − 1. En la cuadrícula de 5 × 5, el nodo de la fila
+  `f` y la columna `c` es `f × 5 + c`. La ensambladora está en el nodo central (12) y las fábricas en
+  los 16 nodos del borde.
+- **Lista de adyacencia** (`Grafo.adyacencia`, un `ArrayList<ArrayList<Arista>>`): para cada nodo, la
+  lista de sus aristas. Cada arista guarda **a qué nodo lleva** y **qué calle es** (su id).
+- **El peso va por calle, no por arista** (`Grafo.pesos`, un arreglo dinámico indexado por el id de la
+  calle). Como la calle es no dirigida, aparece en la lista de sus **dos** extremos. Si el peso
+  estuviera en cada arista, un evento de tráfico tendría que actualizar dos lugares y podrían quedar
+  distintos. Con el peso en un solo lugar, cambiarlo es **una escritura, O(1)**, y la ven los dos
+  sentidos.
+- **Eventos de tráfico** (`Mapa.eventos`, un `ArrayList`): en cada tick, con probabilidad 0,6, una
+  calle al azar sin evento pasa a costar 2 + k (k entre 1 y 10) durante 1 a 10 ticks. Al vencer vuelve
+  a 2. Un arreglo de `boolean` por calle (`Mapa.conEvento`) dice en O(1) si una calle ya tiene evento.
+  El mapa tiene su propio `Random` con semilla: la misma semilla da los mismos eventos.
+
+### Por qué lista de adyacencia y no matriz
+
+Una ciudad en cuadrícula es un grafo **disperso**: cada intersección tiene a lo sumo 4 vecinos, y hay
+40 calles para 25 nodos (E ≈ 2V).
+
+| | Lista de adyacencia | Matriz de adyacencia |
+|---|---|---|
+| Memoria | O(V + E): 25 listas con 80 aristas en total | O(V²): 625 celdas para 40 calles |
+| Recorrer los vecinos de un nodo (lo que hace Dijkstra) | O(grado) ≤ 4 | O(V) = 25, revisando celdas vacías |
+| ¿Hay calle entre a y b? | O(grado) (`calleEntre`) | O(1) |
+
+La matriz solo gana en la última fila, y esa consulta se hace una vez por intersección. Dijkstra
+recorre vecinos constantemente: la lista es la elección.
+
+### Complejidad
+
+| Operación | Método | Costo |
+|---|---|---|
+| Agregar una calle | `agregarCalle(a, b, peso)` | **O(1) amortizado** |
+| Leer o cambiar el peso | `peso(id)`, `cambiarPeso(id, peso)` | **O(1)** |
+| Calle entre dos vecinos | `calleEntre(a, b)` | **O(grado)** |
+| Camino más barato | `caminoMasCorto(origen, destino)` | **O((V + E) log V)** |
+
+---
+
+## 22. Dijkstra — la ruta del camión
+
+### Cómo funciona
+
+`Grafo.caminoMasCorto(origen, destino)` mantiene tres arreglos: `distancia[v]` (lo más barato que se
+conoce para llegar a `v`), `previo[v]` (desde dónde se llegó) y `cerrado[v]`.
+
+1. `distancia[origen] = 0`, y el origen entra a un **montículo** (`PriorityQueue`) ordenado por
+   distancia.
+2. Se saca el nodo pendiente **más cercano**. Como los pesos no son negativos, su distancia ya es
+   **definitiva**: se cierra.
+3. Para cada vecino no cerrado, si llegar por este nodo es más barato, se actualizan su distancia y
+   su `previo`, y se mete al montículo ("relajar").
+4. Se repite hasta sacar el destino. El camino se arma siguiendo `previo` hacia atrás.
+
+**Ejemplo** (el de `GrafoTest`): un cuadrado con las calles 0–1, 1–3, 0–2 y 2–3, todas de costo 1. De 0
+a 3 hay dos caminos de costo 2, y Dijkstra devuelve `[0, 1, 3]`. Si un evento sube la calle 0–1 a 10,
+el camino por 1 pasa a costar 11, y Dijkstra devuelve `[0, 2, 3]`.
+
+### El descarte perezoso, otra vez
+
+`PriorityQueue` no permite **bajar la clave** de un elemento que ya está adentro. Cuando se encuentra
+un camino más barato a un nodo que ya estaba en el montículo, **se mete otra vez** con la distancia
+nueva, y la entrada vieja se queda. Cuando la vieja sale, el nodo ya está cerrado y se ignora. Es la
+misma técnica de la sección 17, con la P4 obsoleta y las solicitudes de compañías en quiebra: no sacar
+nada del medio, descartar al llegar a la salida.
+
+### Empates
+
+Si dos nodos pendientes tienen la misma distancia, sale primero el de **menor id**, y un camino solo se
+reemplaza por otro **estrictamente** más barato. Así, con los mismos pesos, el resultado es siempre el
+mismo camino, y la simulación sigue siendo reproducible con la misma semilla.
+
+### Por qué recalcular en cada intersección
+
+Si los pesos no cambiaran, bastaría calcular la ruta **una vez** al salir. Pero los eventos de tráfico
+cambian los costos mientras el camión viaja: la ruta elegida al salir puede dejar de ser la mejor. Por
+eso `Camion.mover` **corre Dijkstra cada vez que llega a una intersección**, desde ahí hasta su
+destino, y entra en la primera calle del camino.
+
+**Dentro de una calle no se recalcula:** el camión no puede dar la vuelta hasta llegar al otro extremo.
+Y **toma el costo de la calle al entrar**: un evento que aparece después no lo afecta. En una partida
+de prueba se vio: un camión siguió por una calle que pasó a costar 11 después de que entró.
+
+### Alternativas descartadas
+
+- **BFS:** encuentra el camino con **menos calles**, no el **más barato**. Solo sirve si todas las calles
+  pesan lo mismo, y los eventos rompen eso.
+- **Floyd-Warshall:** calcula los caminos entre **todos** los pares en O(V³). Como los pesos cambian, habría
+  que repetirlo entero, y a un camión solo le importa **un** origen.
+- **Calcular la ruta una vez al salir:** correcto con pesos fijos, pero ignora los eventos que aparecen
+  durante el viaje.
+- **A\*:** con la distancia Manhattan como heurística exploraría menos nodos, pero no está en los temas
+  del curso, y con 25 nodos no se nota.
+
+### Complejidad
+
+Cada nodo se cierra una vez y cada arista se relaja a lo sumo una vez por sentido; cada operación del
+montículo cuesta O(log V). Total: **O((V + E) log V)**. Con 25 nodos y 40 calles es instantáneo, y se
+corre una vez por camión cada vez que llega a una intersección.
+
+---
+
+## 23. El grafo de espera — por qué nunca hay bloqueo mutuo
+
+Hay un segundo grafo en el proyecto, que **no se construye** pero que justifica una regla.
+
+### El problema
+
+Una pieza que termina su etapa busca una máquina disponible del tipo siguiente. Si no hay, **espera
+ocupando la máquina actual**. Supongamos dos piezas con rutas cruzadas: la pieza X está en el torno y
+quiere el horno; la pieza Y está en el horno y quiere el torno. Cada una espera la máquina de la otra
+y **ninguna avanza nunca**. Es un **bloqueo mutuo** (deadlock), y pasaría cuando el jugador cambia de
+pieza con piezas adentro.
+
+### La idea: el grafo de espera
+
+Se dibuja una flecha "la pieza en la máquina A espera a la máquina B". Hay bloqueo mutuo **si y solo si
+ese grafo tiene un ciclo**: en el ejemplo, torno → horno → torno.
+
+### La regla
+
+**Toda ruta visita los tipos de máquina en el orden en que están declarados en `TipoMaquina`**
+(PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA), sin repetir tipo. Entonces cada flecha del grafo de
+espera va de un tipo **menor** a uno **mayor**, y siguiendo flechas el tipo solo crece: **no se puede
+volver al inicio, no hay ciclos, nunca hay bloqueo mutuo**. Es la técnica clásica de *ordenar los
+recursos*.
+
+Por eso la carcasa va COMPRESOR → HORNO y no al revés. `CatalogoTest` revisa que todo el catálogo
+cumple la regla: si alguien agrega una pieza con una ruta desordenada, la prueba falla.
+
+---
+
+## 24. Colas FIFO — la ruta de cada pieza y la bodega
+
+### 24.1 La ruta de una pieza
+
+`PiezaEnProceso.etapasPendientes` es un `ArrayDeque<Etapa>`. Al crear la pieza se copia la ruta del
+catálogo (por ejemplo, el eje: TORNO (60 %, 4 ticks) → HORNO (40 %, 3 ticks)). La pieza visita sus
+máquinas en orden y nunca vuelve atrás: **es una cola**. Pasar a la siguiente etapa es `poll()`,
+**O(1)**.
+
+La propuesta original guardaba la ruta en un arreglo y borraba la primera máquina al liberarla. Con un
+`ArrayList`, `remove(0)` cuesta **O(n)**, porque corre todos los elementos un lugar. La cola hace lo
+mismo en O(1) y expresa exactamente lo que pasa.
+
+### 24.2 La bodega
+
+`Planta.bodega` es un `ArrayDeque<TipoPieza>` con tope de 60. Las piezas entran al final al terminar
+su ruta, y el camión se lleva **las primeras** con `poll` repetido: **orden de llegada**. Si llega una
+pieza con la bodega llena, **se pierde** (y la bitácora lo registra): para eso existe la opción de no
+fabricar ninguna pieza. El tope lo controla la planta, porque `ArrayDeque` crece sin límite.
+
+| Operación | Costo |
+|---|---|
+| Guardar una pieza terminada (`add`) | **O(1) amortizado** |
+| Cargar el camión con k piezas (`poll` × k) | **O(k)** |
+| Saber cuántas hay (`size`) | **O(1)** |
+
+---
+
+## 25. Arreglos indexados por enum y arreglos dinámicos
+
+### `EnumMap` — almacén, recetas e inventario de la ensambladora
+
+- `Planta.almacen`: unidades de cada material.
+- `TipoPieza.materiales` y `TipoProducto.piezas`: las recetas.
+- `LineaEnsamble.inventario` y `LineaEnsamble.vendidos`: piezas recibidas y productos vendidos.
+
+Un `EnumMap` es, por dentro, **un arreglo indexado por el ordinal del enumerado**: la clave `METAL`
+es la celda 0, `POLIMERO` la 1. Consultar y actualizar cuestan **O(1)**, sin calcular hashes, y se
+recorre en el orden del enum. Es el mismo argumento que el arreglo de 4 colas de la cola con
+prioridad (sección 5), donde el índice es la prioridad.
+
+**Alternativa descartada: `HashMap`.** Funciona, pero las tablas hash no son tema del curso, y con
+claves de un enum el arreglo es más simple y más rápido.
+
+### `ArrayList` — eventos, piezas en proceso y líneas
+
+- `Mapa.eventos`: los eventos de tráfico activos. Se recorren todos en cada tick para restarles un
+  tick: **O(e)**.
+- `Planta.enProceso`: las piezas dentro de la fábrica, en orden de entrada. Hay **a lo sumo una por
+  máquina**, así que recorrerlas y quitar la que termina cuesta O(n) con n pequeño.
+- `Ensambladora.lineas`: una línea por compañía, en el **índice igual al id de la compañía**, como las
+  compañías en la organización (sección 11): encontrar la línea de una compañía es **O(1)**.
+
+---
+
+## 26. Cómo interactúan las estructuras en un tick de la Entrega 3
+
+`Organizacion.tick()` ahora tiene más pasos:
+
+1. **El tick de cada planta.** Entre los pasos de la sección 7 hay uno nuevo, el **5b (producir)**:
+   - cada pieza resta un tick si su máquina está operando (en alarma, solo en los ticks pares);
+   - las que terminaron su etapa pasan a la máquina siguiente (`poll` de su cola de etapas) o, si
+     terminaron la ruta, a la **bodega**;
+   - si hay pieza seleccionada, material en el **almacén** y una máquina disponible, entra una nueva.
+2. y 3. Overhauls, igual que en la Entrega 2.
+4. **El mapa:** vencen los eventos que terminan y puede aparecer uno nuevo.
+5. **Los camiones**, en el orden de las compañías: el que está en su fábrica sale si la bodega llegó
+   al umbral, con las primeras piezas; los que viajan avanzan, y al llegar a una intersección corren
+   **Dijkstra**. El que llega a la ensambladora descarga en la línea de su compañía.
+6. **La ensambladora:** cada línea avanza; lo que vende entra a la caja de su compañía.
+7. El historial y el incremento del tick.
+
+### Un recorrido completo
+
+La Planta Norte elige **eje** y la línea de la Norte, **ventilador**. En un tick entra un eje al torno:
+se descuentan 2 de metal del almacén (`EnumMap`, O(1)) y el torno pasa a carga 60 %. Cuatro ticks
+después, el eje hace `poll` de su cola de etapas y pasa al horno; tres más y entra a la **bodega**
+(cola FIFO). Cuando la bodega llega al umbral, el camión saca las primeras piezas y sale. En cada
+intersección corre **Dijkstra** con los costos del momento. En la ensambladora descarga en la línea de
+la Norte. Cuando esa línea tiene eje, carcasa y placa, arma el ventilador y, tres ticks después, lo
+vende: 30.000 entran a la caja de la Norte.
+
+### La economía y la calibración
+
+Desde la Entrega 3 la plata **solo entra vendiendo productos**. Los precios se calibraron jugando
+partidas con `herramientas/Calibracion.java` (sección 18 de `CLAUDE.md`). Con la calibración elegida,
+no hacer nada deja la caja casi en 0, fabricar lo complejo paga más, y **un umbral de camión bajo
+lleva a la quiebra**: el camión viaja casi vacío y la venta se frena. Así, la forma en que se usan
+las estructuras (cuándo se vacía la cola de la bodega) tiene consecuencias en el juego.
+
+---
+
+## 27. Pruebas de la Entrega 3
+
+El proyecto tiene **185 pruebas** en verde (`./mvnw test`). Las de la Entrega 3:
+
+| Clase de prueba | Qué respalda |
+|---|---|
+| `GrafoTest` | El camino más barato aunque tenga más calles; los empates dan siempre el mismo camino; **subir el peso de una calle cambia la ruta**; origen igual a destino; destino inalcanzable |
+| `MapaTest` | 25 nodos y 40 calles; un evento sube el costo y al vencer vuelve a 2; la misma semilla da los mismos eventos; 16 fábricas en nodos distintos del borde |
+| `CamionTest` | El viaje completo con eventos; **dentro de una calle no recalcula**; sale al llegar al umbral con las primeras piezas; con umbral 0 no sale |
+| `CatalogoTest` | **Toda ruta respeta el orden de `TipoMaquina`**: la regla contra el bloqueo mutuo |
+| `ProduccionTest` | Una pieza hace su ruta completa y llega a la bodega; espera si la máquina siguiente no está disponible; una máquina sin pieza no falla |
+| `AlmacenTest`, `PiezaSeleccionadaTest` | La compra y el tope; cambiar la pieza y deshacerlo |
+| `EnsambladoraTest` | Arma cuando están las piezas y vende al terminar; venta directa de 0 ticks; la venta entra a la caja de su compañía |
+| `ImpuestoYFabricasTest` | El impuesto cada 30 ticks; el costo que se duplica hasta el `409` |
+| `ControladorMapaTest`, `ControladorFabricaTest`, `ControladorEnsambladoraTest` (MockMvc) | Cada endpoint nuevo, con sus errores |
+
+---
+
+## 28. Tabla resumen de complejidades de la Entrega 3
+
+V = intersecciones (25), E = calles (40), e = eventos activos, n = máquinas de una fábrica,
+k = piezas que se mueven.
+
+| Estructura | Insertar | Extraer o eliminar | Consultar | Recorrer |
+|---|---|---|---|---|
+| `Grafo` (lista de adyacencia) | Calle: **O(1) amortizado** | No se usa | Peso: **O(1)**; calle entre vecinos: **O(grado)** | Vecinos de un nodo: **O(grado)** |
+| Dijkstra (`PriorityQueue`) | `add`: **O(log V)** | `poll`: **O(log V)** | Camino más barato: **O((V + E) log V)** | — |
+| Cola de etapas (`ArrayDeque`) | — | `poll`: **O(1)** | `peek`: **O(1)** | — |
+| Bodega (`ArrayDeque` con tope) | `add`: **O(1) amortizado** | `poll` × k: **O(k)** | `size`: **O(1)** | Para mostrarla: O(b) |
+| `EnumMap` (almacén, recetas, inventario) | **O(1)** | — | **O(1)** | En el orden del enum |
+| `ArrayList` (eventos, piezas, líneas) | `add`: **O(1) amortizado** | Quitar con el iterador: O(e) u O(n) | Línea por id: **O(1)** | O(e), O(n) |
+
+**Lo nuevo respecto a las partes anteriores.** Las estructuras lineales y los árboles guardan
+**elementos**; el grafo guarda **relaciones** entre ellos. Con él se responde una pregunta que ninguna
+de las anteriores puede: **¿cuál es el camino más barato entre dos puntos, con los costos de este
+momento?** Y con la idea del grafo de espera, sin construirlo, se garantiza que la fábrica nunca se
+traba.
