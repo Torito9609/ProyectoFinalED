@@ -615,6 +615,14 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `escena/Camion.tsx` | IA | Color, giro y escala opcionales, para reusar el modelo del camión del fabricante |
 | `escena/Escena.tsx`, `hud/PanelBodega.tsx`, `App.tsx`, `api/*`, `estado/usePlanta.ts`, `colores.ts` | IA | Camión estacionado junto a la bodega y umbral de envío |
 
+### Entrega 3 — Commit E3-9: ensambladora con una línea por compañía
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Ensambladora.java`, `modelo/LineaEnsamble.java` | IA | Inventario de piezas y ventas en `EnumMap`; una estación por línea |
+| `modelo/Organizacion.java` | IA | El camión descarga en la línea de su compañía; el paso de ensamblar; la venta entra a la caja; cambiar el producto |
+| `modelo/EnsambladoraTest.java` | IA | Arma y vende, venta directa de 0 ticks y la venta en la caja de su compañía |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

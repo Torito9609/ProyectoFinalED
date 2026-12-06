@@ -692,6 +692,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
   - una sola estación: un producto en curso y sus ticks restantes.
 - **En cada tick**, por línea: si la estación está libre, hay producto seleccionado y están las piezas, las descuenta y empieza. Al terminar, el producto se **vende de inmediato** y su precio entra a la caja de la compañía (el mostrador se simplifica: no hay límite de demanda). Un producto con 0 ticks se vende en el mismo tick: así funciona la venta directa de una pieza.
 - La línea lleva la cuenta de lo vendido por producto, para la vista. No tiene máquinas, técnicos ni fallos (fuera de alcance, sección 10).
+- **Commit E3-9:** las líneas van en un `ArrayList` con índice = id de la compañía (O(1)), como las compañías. Cambiar el producto **no se deshace**: la pila de deshacer es de la fábrica. La línea de una compañía en quiebra no trabaja. En un tick se pueden vender a lo sumo dos productos: el que termina y uno de 0 ticks que empieza.
 
 ### Impuesto y costo de las fábricas nuevas
 - **Impuesto:** cada 30 ticks, cada fábrica que no esté en quiebra paga **2.000 por máquina** de su inventario. Se cobra en el paso 7b (contabilizar) cuando `(tick + 1) % 30 == 0`.

@@ -102,6 +102,9 @@ public final class Organizacion {
     /** Mapa de la ciudad (Entrega 3): grafo de calles con eventos de tráfico. */
     private Mapa mapa;
 
+    /** La ensambladora (Entrega 3), con una línea por compañía. */
+    private final Ensambladora ensambladora;
+
     /**
      * Crea la organización con las compañías de la configuración, listas para el primer tick.
      *
@@ -124,6 +127,7 @@ public final class Organizacion {
         this.historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.mapa = new Mapa(semillaMapa(semillaMaestra));
+        this.ensambladora = new Ensambladora();
         for (String nombre : ConfiguracionPlanta.NOMBRES_COMPANIAS) {
             crearCompania(nombre);
         }
@@ -175,6 +179,7 @@ public final class Organizacion {
                 rankingGlobal, tick);
         compania.cambiarModo(modo);
         companias.add(compania);
+        ensambladora.agregarLinea();
         nombres.add(clave);
         return compania;
     }
@@ -236,6 +241,7 @@ public final class Organizacion {
         }
         mapa.tick();
         moverCamiones();
+        ensamblar();
         registrarHistorial();
         tick++;
     }
@@ -246,8 +252,7 @@ public final class Organizacion {
      * Dijkstra. Al llegar a la ensambladora descarga y emprende el regreso en el mismo tick; al
      * volver, queda estacionado. El camión de una compañía en quiebra no se mueve.
      *
-     * <p>Hasta el commit E3-9, las piezas entregadas solo se anotan en la bitácora: la ensambladora
-     * que las recibe todavía no existe.</p>
+     * <p>Las piezas entregadas van al inventario de la línea de su compañía en la ensambladora.</p>
      *
      * <p>Complejidad: O(c · (V + E) log V) en el peor caso, si todos los camiones llegan a una
      * intersección en el mismo tick.</p>
@@ -269,6 +274,7 @@ public final class Organizacion {
             }
             if (camion.estado() == EstadoCamion.DE_IDA) {
                 List<TipoPieza> entregadas = camion.descargar(nodoFabrica);
+                ensambladora.linea(id).recibir(entregadas);
                 planta.registrar("El camión entregó " + entregadas.size() + " piezas en la ensambladora");
                 camion.mover(mapa);
             } else {
@@ -276,6 +282,53 @@ public final class Organizacion {
                 planta.registrar("El camión volvió a la fábrica");
             }
         }
+    }
+
+    /**
+     * Paso de la ensambladora (Entrega 3): cada línea avanza, en el orden de las compañías, y lo que
+     * vende entra a la caja de su compañía. La línea de una compañía en quiebra no trabaja.
+     *
+     * <p>Complejidad: O(c), con c las compañías (la receta de un producto es de tamaño fijo).</p>
+     */
+    private void ensamblar() {
+        for (int id = 0; id < companias.size(); id++) {
+            Planta planta = companias.get(id);
+            if (planta.enQuiebra()) {
+                continue;
+            }
+            for (TipoProducto vendido : ensambladora.linea(id).tick()) {
+                planta.ingresar(vendido.precio());
+                planta.registrar("Venta en la ensambladora: " + vendido.descripcion() + " por "
+                        + vendido.precio());
+            }
+        }
+    }
+
+    /**
+     * Cambia el producto que arma la línea de una compañía en la ensambladora. No se deshace: la pila
+     * de deshacer es de la fábrica.
+     *
+     * @param idCompania id de la compañía
+     * @param producto   producto nuevo, o {@code null} para no armar ninguno
+     * @throws IllegalStateException si la compañía está en quiebra
+     */
+    public void cambiarProducto(int idCompania, TipoProducto producto) {
+        Planta planta = companias.get(idCompania);
+        if (planta.enQuiebra()) {
+            throw new IllegalStateException(planta.nombre() + " está en quiebra: no acepta acciones");
+        }
+        ensambladora.linea(idCompania).cambiarProducto(producto);
+        planta.registrar("Ensambladora: arma "
+                + (producto == null ? "ningún producto" : producto.descripcion()));
+    }
+
+    /**
+     * Devuelve la ensambladora.
+     *
+     * @return la ensambladora
+     */
+    public Ensambladora ensambladora() {
+        return ensambladora;
     }
 
     /**
@@ -401,6 +454,7 @@ public final class Organizacion {
         historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         mapa = new Mapa(semillaMapa(semillaMaestra));
+        ensambladora.reiniciar();
         tick = 0;
     }
 
