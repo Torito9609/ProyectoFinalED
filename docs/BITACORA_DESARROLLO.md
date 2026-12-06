@@ -36,6 +36,50 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, commit E3-1 — 2026-12-06 — Diseño: grafos, piezas y ensambladora, en hitos
+**Responsable:** Kevin Toro, con Claude Code, sobre la propuesta de Cristian Robayo.
+
+### Hecho
+- Secciones 18 (diseño) y 19 (plan de commits) de `CLAUDE.md`, y ajustes en las secciones 1, 10, 12 y 15.
+
+### Decisiones
+- La Entrega 3 debe incluir grafos. Cristian propuso una cadena material → pieza → bodega → camión →
+  ensambladora → producto, con un mapa de la ciudad donde los camiones eligen su ruta con Dijkstra.
+  Se toma una **versión simplificada**, porque lo que evalúa el profesor son las estructuras, y buena
+  parte de la propuesta era mecánica de juego sin estructuras nuevas:
+  - **Se queda:** el grafo con Dijkstra que se recalcula en cada intersección (los eventos cambian
+    los pesos, y eso es lo que justifica recalcular), las piezas con ruta de máquinas, la bodega con
+    tope y umbral, la opción "ninguna", el impuesto y el costo que se duplica por fábrica nueva.
+  - **Se simplifica:** la ensambladora (sin máquinas, técnicos ni fallos), un camión por fábrica en
+    vez de dos, y el mostrador (vende al terminar, sin límite de demanda).
+- La ruta pendiente de una pieza es una **cola** (`ArrayDeque`), no un arreglo al que se le borra el
+  primero: `poll` es O(1) y `remove(0)` es O(n).
+- **Bloqueo mutuo:** la propuesta permitía que dos piezas se esperaran entre sí para siempre. Se
+  resuelve exigiendo que toda ruta siga el orden del enum `TipoMaquina`, así el grafo de espera no
+  tiene ciclos.
+- Decisiones de Kevin (6 de diciembre), entre las opciones que se propusieron:
+  - la ensambladora tiene **una línea por compañía**, y la venta va a la caja de esa compañía;
+  - la pieza y la compra de material **siempre las decide el jugador**; el modo automático solo
+    maneja el mantenimiento;
+  - se **quita el botón de cambiar la carga**: la carga la pone la pieza, y "cambiar la pieza
+    seleccionada" entra a la pila de deshacer.
+- Decisiones propuestas por la IA, que se cierran al revisar este commit: el 60 % de eventos es
+  **por tick** y para **una** calle; el evento suma k al costo base (2 + k); un camión que ya está en
+  una calle no se ve afectado por un evento nuevo; una pieza que llega a una bodega llena se pierde;
+  el impuesto es de 2.000 por máquina cada 30 ticks; la fábrica nueva paga su costo descontándolo de
+  su presupuesto inicial. Los precios y tiempos del catálogo son **provisionales** (los calibra
+  Cristian en el E3-15).
+
+### Pendiente
+- Revisión del diseño por Cristian, en especial los valores provisionales.
+- Kevin pidió dividir el plan en hitos digeribles. Se agrupan en 7 hitos **verticales** (sección 19):
+  cada uno deja un pedazo de la cadena funcionando con su endpoint, para que el frontend lo muestre
+  pronto. Los endpoints se reparten entre los hitos y la numeración llega hasta el E3-17.
+- Se trabaja en la rama `entrega-3`: entre los hitos 2 y 4 el juego no tiene ingresos.
+- Siguiente: hito 1, empezando por el E3-2 (el grafo con Dijkstra).
+
+---
+
 ## Frontend, hito 2 — 2026-11-12 — Overhauls, historial y documentación (F8 a F10)
 **Responsable:** Kevin Toro, con Claude Code. Los commits están en `ProyectoFinalED-frontend`.
 
@@ -888,6 +932,9 @@ todavía no se han aprobado.
 | 2026-11-10 | 16, «Valores iniciales» | `maximoOverhauls` sube de 2 a 3 | Decisión del equipo al aprobar el commit 11: una máquina recibe hasta tres overhauls antes de que se recomiende reemplazarla | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
 | 2026-11-10 | 17 (orden de los commits) | Pausa de QA con el frontend después del 13b, y adelantar 19 → 19a → 21 antes del 14 | La vista pesa mucho en la nota. El frontend (un juego con cámara fija, en React Three Fiber) debe poder correr todo cuanto antes, y el QA manual detecta problemas que las pruebas no ven | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
 | 2026-11-10 | 16, «Puntaje de fallos» (desempate del ranking) | Las máquinas se identifican con la clave compuesta `(idCompania, indice)`; los dos rankings usan un solo comparador: puntaje, compañía, índice. Antes: compañía y etiqueta | La clave queda hecha de números que nunca cambian y coinciden con la API; ya no depende de que las etiquetas sean únicas, lo que deja libre la opción B (sedes y líneas) | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
+| 2026-12-06 | 1, 10, 16 y 18 (Entrega 3) | Versión simplificada de la propuesta de Cristian: grafo con Dijkstra, piezas con ruta, bodega, camión y ensambladora con una línea por compañía | La Entrega 3 exige grafos; el resto de la propuesta se recorta a lo que se puede explicar | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
+| 2026-12-06 | 8 y 16 (cambiar la carga) | Se quita la acción de cambiar la carga; la carga la fija la etapa de la pieza, y la pila deshace el cambio de pieza seleccionada | Con la carga fijada por la pieza, la palanca del jugador perdía sentido | **Aprobada** por Kevin |
+| 2026-12-06 | 16, «Economía» | Se quita el ingreso por producir de cada máquina; la plata entra al vender productos en la ensambladora | La producción ahora son piezas concretas que se venden | **Aprobada** por Kevin; la calibración del 14d se rehace en el E3-15 |
 | 2026-10-18 | 6, campo «color» de `Prioridad` | El color se guarda como entero `0xRRGGBB`, no como `java.awt.Color` | La sección 4 prohíbe que el modelo importe `java.awt`. El modelo define el color y la vista lo convierte | **Implementada**; resuelve una contradicción entre las secciones 4 y 6 |
 
 ---
@@ -920,6 +967,18 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | E | 19–23, 19a | API de la Entrega 2. Se adelantan **19 → 19a → 21**, antes del 14 | **Terminada** (2026-11-10): 19, 19a y 20–23 |
 | F | 24–25 | Documentación | **Terminada** (2026-11-10) |
 | G | G1–G3 | Opción B: jerarquía con árbol n-ario (opcional, entrega final) | Opcional |
+
+**Entrega 3:** el control se lleva por commits, por hitos, según la sección 19 de `CLAUDE.md` (rama `entrega-3`).
+
+| Hito | Commits | Contenido | Estado |
+|---|---|---|---|
+| 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
+| 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Siguiente** |
+| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | Pendiente |
+| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | Pendiente |
+| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
+| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
+| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | Pendiente |
 
 **Después de la etapa F:**
 

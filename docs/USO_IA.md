@@ -495,6 +495,13 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `src/hud/` (paneles, dashboard, ranking, overhauls, gráfica del historial, resumen de la partida) | IA | Igual que la escena |
 | `README.md`, `CLAUDE.md` del frontend | IA | Redactados sobre las decisiones del equipo |
 
+### Entrega 3 — Commit E3-1: diseño (6 de diciembre)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `CLAUDE.md` (secciones 1, 10, 12, 15, 18 y 19) | Mixto | **Propuesta de Cristian:** materiales, piezas con ruta de máquinas, bodega, camiones, mapa con eventos y Dijkstra, ensambladora, impuesto y costo creciente. **Decisiones de Kevin:** versión simplificada, una línea por compañía, el jugador decide la pieza y las compras, y se quita la carga. La IA propuso las estructuras, las alternativas descartadas, la regla contra el bloqueo mutuo, el catálogo provisional y la división en hitos verticales (pedida por Kevin), y redactó el texto |
+| `docs/BITACORA_DESARROLLO.md` | IA | Entrada del E3-1, desviaciones y control de etapas |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
