@@ -960,6 +960,7 @@ todavía no se han aprobado.
 | 2026-12-06 | 1, 10, 16 y 18 (Entrega 3) | Versión simplificada de la propuesta de Cristian: grafo con Dijkstra, piezas con ruta, bodega, camión y ensambladora con una línea por compañía | La Entrega 3 exige grafos; el resto de la propuesta se recorta a lo que se puede explicar | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
 | 2026-12-06 | 8 y 16 (cambiar la carga) | Se quita la acción de cambiar la carga; la carga la fija la etapa de la pieza, y la pila deshace el cambio de pieza seleccionada | Con la carga fijada por la pieza, la palanca del jugador perdía sentido | **Aprobada** por Kevin |
 | 2026-12-06 | 16, «Economía» | Se quita el ingreso por producir de cada máquina; la plata entra al vender productos en la ensambladora | La producción ahora son piezas concretas que se venden | **Aprobada** por Kevin; la calibración del 14d se rehace en el E3-15 |
+| 2026-12-06 | 16, «Valores iniciales» (presupuesto) | El presupuesto inicial sube de 300.000 a 1.000.000 | Desde el E3-7 no hay ingreso por tick; sin esto, las pruebas de overhaul y reemplazo quebraban la compañía a mitad de camino | **Implementada**, provisional hasta el E3-15 |
 | 2026-10-18 | 6, campo «color» de `Prioridad` | El color se guarda como entero `0xRRGGBB`, no como `java.awt.Color` | La sección 4 prohíbe que el modelo importe `java.awt`. El modelo define el color y la vista lo convierte | **Implementada**; resuelve una contradicción entre las secciones 4 y 6 |
 
 ---
@@ -999,7 +1000,7 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 |---|---|---|---|
 | 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
 | 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
-| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **En curso**: E3-4 a E3-6 hechos (2026-12-06) |
+| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **En curso**: E3-4 a E3-7 hechos (2026-12-06) |
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | Pendiente |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |

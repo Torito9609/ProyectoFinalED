@@ -682,6 +682,7 @@ pieza seleccionada ─────────┴→ la pieza recorre sus máqui
 - **Cómo se evita el bloqueo mutuo:** una pieza en la máquina A que espera una máquina B, mientras otra pieza en B espera a A, se quedarían así para siempre. La regla: **toda ruta visita los tipos de máquina en el orden del enum `TipoMaquina`** (PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA), sin repetir tipo. Así, en el grafo de espera ("la pieza en A espera a B"), las flechas siempre van hacia un tipo mayor, el grafo no tiene ciclos y nunca hay bloqueo, aunque se cambie de pieza con piezas adentro. Una prueba revisa que el catálogo cumple la regla. **Este argumento va en el documento explicativo**: es otro uso de grafos.
 - **Una máquina con pieza** no está libre para el overhaul (se suma a la definición de "libre" de la sección 16), y no se puede reemplazar: responde `409`. Una pieza en una máquina que falla espera hasta que la reparen.
 - **Ingresos:** se quita el ingreso por producir de cada máquina (sección 16, "Economía"). Ahora la plata entra solo al **vender productos**. La disponibilidad cuenta como "produjo" a una máquina con pieza que avanzó en el tick.
+- **Presupuesto inicial: 1.000.000** (commit E3-7; antes 300.000, PROVISIONAL). Sin ingreso por tick, el capital inicial tiene que alcanzar hasta las primeras ventas. Se calibra en el E3-15.
 
 ### Ensambladora (simplificada)
 - Una sola, en el nodo central, con una **`LineaEnsamble` por compañía** (índice = id de la compañía). Cada línea tiene:

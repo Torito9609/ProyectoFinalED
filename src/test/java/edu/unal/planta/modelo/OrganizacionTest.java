@@ -68,7 +68,7 @@ class OrganizacionTest {
     @Test
     @DisplayName("las solicitudes de overhaul salen por puntaje, sin importar el orden en que se aprueban")
     void overhaulsSalenPorPuntaje() {
-        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        Organizacion organizacion = organizacionCargada();
         for (int i = 0; i < TICKS_OVERHAUL; i++) {
             organizacion.tick();
         }
@@ -93,7 +93,7 @@ class OrganizacionTest {
     @Test
     @DisplayName("se rechaza una solicitud repetida o sin recomendación, y reiniciar vacía el montículo")
     void overhaulRechazadoYReinicio() {
-        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        Organizacion organizacion = organizacionCargada();
         assertThrows(IllegalStateException.class, () -> organizacion.aprobarOverhaul(0, 0),
                 "en el tick 0 ninguna máquina tiene recomendación");
         for (int i = 0; i < TICKS_OVERHAUL; i++) {
@@ -232,7 +232,7 @@ class OrganizacionTest {
     @Test
     @DisplayName("historial: total y pico de una ventana, por compañía y global")
     void historialPorVentana() {
-        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        Organizacion organizacion = organizacionCargada();
         Planta compania = organizacion.compania(0);
         long[] fallosCompania = new long[TICKS];
         long[] costoCompania = new long[TICKS];
@@ -327,6 +327,25 @@ class OrganizacionTest {
         return maquina;
     }
 
+    /**
+     * Una organización con todas sus máquinas en carga 80, como si cada una tuviera una pieza: así
+     * aparecen fallos al azar. Desde la Entrega 3 una máquina sin pieza tiene carga 0 y no falla.
+     *
+     * <p>Como estas pruebas no venden productos, cada compañía recibe además caja de sobra para
+     * pagar la mano de obra de cientos de ticks sin quebrar: lo que se prueba son los rankings y
+     * los overhauls, no la economía.</p>
+     */
+    private static Organizacion organizacionCargada() {
+        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        for (Planta compania : organizacion.companias()) {
+            compania.ingresar(10_000_000);
+            for (Maquina maquina : compania.inventario()) {
+                maquina.cambiarCarga(80);
+            }
+        }
+        return organizacion;
+    }
+
     /** Una organización en modo manual: no aparecen fallos solos ni se asigna nada solo. */
     private static Organizacion organizacionEnManual() {
         Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
@@ -396,7 +415,7 @@ class OrganizacionTest {
     @Test
     @DisplayName("la consulta por puntaje mínimo coincide con filtrar el ranking completo")
     void rankingConPuntajeMinimo() {
-        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        Organizacion organizacion = organizacionCargada();
         for (int i = 0; i < TICKS; i++) {
             organizacion.tick();
         }
@@ -416,7 +435,7 @@ class OrganizacionTest {
     @Test
     @DisplayName("el ranking global coincide con ordenar todas las máquinas, y se rehace al reiniciar")
     void rankingGlobalCoincideConOrdenarTodo() {
-        Organizacion organizacion = new Organizacion(SEMILLA_MAESTRA);
+        Organizacion organizacion = organizacionCargada();
         for (int i = 0; i < TICKS; i++) {
             organizacion.tick();
         }

@@ -110,17 +110,11 @@ public final class ConfiguracionPlanta {
     // ---------------------------------------------------------------------------------
 
     /** Dinero con que arranca cada compañía: unos 100 ticks de ingreso de la planta. */
-    public static final long PRESUPUESTO_INICIAL = 300_000L;
+    public static final long PRESUPUESTO_INICIAL = 1_000_000L;
 
-    /** Lo que produce una máquina en un tick a carga 100; a otra carga, en proporción. */
-    public static final long INGRESO_POR_TICK = 1_000L;
-
-    /**
-     * Porcentaje de su producción que da una máquina en alarma (commit 14c). Con el fallo en curso
-     * trabaja degradada: sin este castigo, un fallo casi solo costaba mano de obra, y en una partida
-     * automática las máquinas pasan cerca del 40 % del tiempo esperando técnico en alarma.
-     */
-    public static final int PRODUCCION_EN_ALARMA = 50;
+    // Desde el E3-7 (Entrega 3) ya no hay ingreso por producir: la plata entra al vender productos
+    // en la ensambladora. Una máquina en alarma sigue trabajando a media capacidad (commit 14c),
+    // pero ahora eso significa que su pieza avanza solo en los ticks pares.
 
     /**
      * Lo que cuesta un técnico por cada tick que pasa trabajando. Era 1.500 con 2 técnicos; con 4
@@ -167,6 +161,15 @@ public final class ConfiguracionPlanta {
 
     /** Unidades de cada material con que arranca una fábrica. */
     public static final int MATERIAL_INICIAL = 20;
+
+    /** Piezas terminadas que caben en la bodega de una fábrica. Si llega otra, se pierde. */
+    public static final int TOPE_BODEGA = 60;
+
+    /**
+     * Carga con que arranca toda máquina (Entrega 3): 0, porque arranca sin pieza. La carga la pone
+     * cada etapa de la pieza que entra, y vuelve a 0 cuando la pieza sale.
+     */
+    public static final int CARGA_SIN_PIEZA = 0;
 
     /** Nombres de los técnicos del fabricante, compartidos por todas las compañías. */
     private static final List<String> NOMBRES_TECNICOS_EXTERNOS = List.of("Fabricante 1", "Fabricante 2");
@@ -268,7 +271,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.5, 0.4, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     60,     // intervalo preventivo en ticks
                     0.09,   // tasa base de fallo: es la máquina más crítica, falla más (× 1,5 en el 14d)
-                    80,     // carga inicial
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case TORNO -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -277,7 +280,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 1.8, 0.3, 2.8, 4.5, 7.1, TipoFallo.MECANICO)),
                     80,
                     0.06,
-                    70,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case ROBOT -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -286,7 +289,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 1.4, 0.25, 2.8, 4.5, 7.1, TipoFallo.MECANICO)),
                     100,
                     0.045,
-                    60,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case COMPRESOR -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -295,7 +298,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.0, 0.3, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     70,
                     0.075,
-                    75,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case HORNO -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -304,7 +307,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Consumo de gas", "m³/h", 42.0, 2.0, 52.0, 58.0, 68.0, TipoFallo.ELECTRICO)),
                     90,
                     0.0525,
-                    65,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case BOMBA -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -313,7 +316,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.2, 0.35, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     55,
                     0.0825,
-                    85,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
         };
     }

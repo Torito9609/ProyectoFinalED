@@ -558,6 +558,17 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/comandos/ComandoOperador.java`, `modelo/Planta.java` | IA | `maquina()` puede ser `null`; la pieza seleccionada en la planta |
 | `modelo/PiezaSeleccionadaTest.java` | IA | Cambiar dos veces y deshacer dos veces |
 
+### Entrega 3 — Commit E3-7: las piezas recorren las máquinas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/PiezaEnProceso.java` | IA | Las etapas pendientes en una cola FIFO (`ArrayDeque`) |
+| `modelo/Planta.java` | IA | Paso 5b (avanzar, pasar y lanzar), la bodega con tope, el fin del ingreso por carga y `ingresar` del paquete |
+| `modelo/Maquina.java` | IA | La marca `ocupada`, `disponible()`, `ocupar` y `liberar`; una máquina ocupada no está libre para overhaul ni reemplazo |
+| `modelo/ConfiguracionPlanta.java` | IA | Carga inicial 0, tope de la bodega y presupuesto de 1.000.000; se quitan el ingreso por tick y la producción en alarma |
+| `modelo/ProduccionTest.java` | IA | Ruta completa, espera de la máquina siguiente y máquina sin pieza que no falla |
+| Pruebas de la Entrega 2 | IA | Se borraron 2 pruebas del ingreso por carga; 7 que esperaban fallos al azar ahora cargan las máquinas o inyectan un fallo |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

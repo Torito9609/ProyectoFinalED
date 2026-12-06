@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import edu.unal.planta.modelo.ConfiguracionPlanta;
 import edu.unal.planta.servicio.ServicioSimulacion;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -102,7 +103,7 @@ class ControladorJuegoTest {
     @DisplayName("la compañía trae su caja y el resumen de la partida trae los totales de cada una")
     void economiaYResumen() throws Exception {
         mvc.perform(get("/api/companias/0"))
-                .andExpect(jsonPath("$.caja").value(300_000))
+                .andExpect(jsonPath("$.caja").value(ConfiguracionPlanta.PRESUPUESTO_INICIAL))
                 .andExpect(jsonPath("$.enQuiebra").value(false));
 
         mvc.perform(post("/api/simulacion/paso"));
@@ -113,7 +114,8 @@ class ControladorJuegoTest {
                 .andExpect(jsonPath("$.terminada").value(false))
                 .andExpect(jsonPath("$.companias.length()").value(3))
                 .andExpect(jsonPath("$.companias[0].ingresos").isNumber())
-                .andExpect(jsonPath("$.companias[0].disponibilidad").value(1.0))
+                // Sin pieza seleccionada ninguna máquina produce (Entrega 3).
+                .andExpect(jsonPath("$.companias[0].disponibilidad").value(0.0))
                 .andExpect(jsonPath("$.companias[0].enQuiebra").value(false));
     }
 

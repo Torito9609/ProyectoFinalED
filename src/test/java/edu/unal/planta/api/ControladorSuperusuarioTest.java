@@ -10,6 +10,7 @@ import com.jayway.jsonpath.JsonPath;
 import edu.unal.planta.modelo.ConfiguracionPlanta;
 import edu.unal.planta.servicio.ServicioSimulacion;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,9 +41,22 @@ class ControladorSuperusuarioTest {
     @BeforeEach
     void simular() {
         servicio.reiniciar();
+        // Desde la Entrega 3 una máquina sin pieza no falla: se inyecta un fallo para que haya
+        // puntaje que ordenar.
+        servicio.cambiarModo("MANUAL");
+        servicio.inyectarFallo(0, 0, 0, "SEVERA");
+        servicio.paso();
+        servicio.clasificarSiguiente(0);
+        servicio.cambiarModo("AUTOMATICO");
         for (int i = 0; i < TICKS; i++) {
             servicio.paso();
         }
+    }
+
+    @AfterEach
+    void reiniciar() {
+        servicio.cambiarModo("AUTOMATICO");
+        servicio.reiniciar();
     }
 
     @Test

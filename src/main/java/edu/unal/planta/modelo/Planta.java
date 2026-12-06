@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -135,6 +136,20 @@ public final class Planta {
     private TipoPieza piezaSeleccionada;
 
     /**
+     * Arreglo dinámico: piezas dentro de la fábrica, en orden de entrada. Hay a lo sumo una por
+     * máquina, así que recorrerlas y quitar la que termina cuesta O(n) con n pequeño.
+     */
+    private final List<PiezaEnProceso> enProceso;
+
+    /**
+     * Cola FIFO con tope: piezas terminadas, en orden de llegada. El camión se lleva las primeras.
+     */
+    private final Queue<TipoPieza> bodega;
+
+    /** Número de la próxima pieza que entra a la línea. */
+    private int siguienteIdPieza;
+
+    /**
      * Crea una planta suelta, sin organización: la planta única de la Entrega 1.
      *
      * <p>Es la compañía 0, se llama "Planta" y no tiene ranking global.</p>
@@ -195,6 +210,9 @@ public final class Planta {
         this.puntajeDelTick = 0;
         this.almacen = new EnumMap<>(Material.class);
         llenarAlmacenInicial();
+        this.enProceso = new ArrayList<>();
+        this.bodega = new ArrayDeque<>();
+        this.siguienteIdPieza = 1;
         registrar("Planta iniciada con semilla " + semilla);
     }
 
@@ -239,6 +257,7 @@ public final class Planta {
         if (modo == ModoSimulacion.AUTOMATICO) {
             asignarTrabajos();
         }
+        producir();
         revisarPreventivos();
         contabilizar();
         tick++;
@@ -557,28 +576,135 @@ public final class Planta {
     }
 
     /**
+     * Paso 5b (Entrega 3): las piezas avanzan, pasan de máquina en máquina y entra una nueva.
+     *
+     * <ol>
+     *   <li><strong>Avanzar:</strong> cada pieza resta un tick si su máquina está operando. Si está
+     *   en alarma, solo en los ticks pares: media capacidad, como en el commit 14c. En cualquier otro
+     *   estado (detenida, en mantenimiento, parada a mano) la pieza espera.</li>
+     *   <li><strong>Pasar:</strong> en orden de entrada, cada pieza que terminó su etapa sigue. Si no
+     *   le quedan etapas, va a la bodega y libera su máquina; si la bodega está llena, la pieza se
+     *   pierde. Si le quedan, busca una máquina disponible del tipo siguiente: si hay, cambia de
+     *   máquina; si no, espera ocupando la actual.</li>
+     *   <li><strong>Lanzar:</strong> si hay pieza seleccionada, materiales y una máquina disponible
+     *   del tipo de la primera etapa, descuenta los materiales y la pieza entra. A lo sumo una por
+     *   tick.</li>
+     * </ol>
+     *
+     * <p>Nunca hay bloqueo mutuo: toda ruta sigue el orden de {@link TipoMaquina} (ver
+     * {@link TipoPieza}), así que una pieza solo espera máquinas de un tipo mayor que la suya.</p>
+     *
+     * <p>Complejidad: O(p · n), con p las piezas en proceso (a lo sumo n) y n las máquinas, por la
+     * búsqueda de una máquina disponible.</p>
+     */
+    private void producir() {
+        for (PiezaEnProceso pieza : enProceso) {
+            EstadoMaquina estado = inventario.get(pieza.indiceMaquina()).estado();
+            boolean avanza = estado == EstadoMaquina.OPERANDO
+                    || (estado == EstadoMaquina.EN_ALARMA && tick % 2 == 0);
+            if (avanza && !pieza.etapaTerminada()) {
+                pieza.avanzar();
+            }
+        }
+        Iterator<PiezaEnProceso> iterador = enProceso.iterator();
+        while (iterador.hasNext()) {
+            PiezaEnProceso pieza = iterador.next();
+            if (!pieza.etapaTerminada()) {
+                continue;
+            }
+            Maquina actual = inventario.get(pieza.indiceMaquina());
+            if (pieza.rutaTerminada()) {
+                actual.liberar();
+                iterador.remove();
+                guardarEnBodega(pieza);
+                continue;
+            }
+            int siguiente = buscarDisponible(pieza.siguienteEtapa().tipoMaquina());
+            if (siguiente >= 0) {
+                actual.liberar();
+                entrarEnMaquina(pieza, siguiente);
+            }
+        }
+        lanzarPieza();
+    }
+
+    /** Guarda una pieza terminada al final de la bodega, o la pierde si la bodega está llena. */
+    private void guardarEnBodega(PiezaEnProceso pieza) {
+        if (bodega.size() >= ConfiguracionPlanta.TOPE_BODEGA) {
+            registrar("Bodega llena: se pierde " + pieza.tipo().descripcion() + " #" + pieza.id());
+            return;
+        }
+        bodega.add(pieza.tipo());
+        registrar(pieza.tipo().descripcion() + " #" + pieza.id() + " terminada: a la bodega ("
+                + bodega.size() + "/" + ConfiguracionPlanta.TOPE_BODEGA + ")");
+    }
+
+    /** Si se puede, crea una pieza del tipo seleccionado y la mete en su primera máquina. */
+    private void lanzarPieza() {
+        if (piezaSeleccionada == null || !hayMaterialesPara(piezaSeleccionada)) {
+            return;
+        }
+        int primera = buscarDisponible(piezaSeleccionada.ruta().get(0).tipoMaquina());
+        if (primera < 0) {
+            return;
+        }
+        for (Map.Entry<Material, Integer> gasto : piezaSeleccionada.materiales().entrySet()) {
+            almacen.merge(gasto.getKey(), -gasto.getValue(), Integer::sum);
+        }
+        PiezaEnProceso pieza = new PiezaEnProceso(siguienteIdPieza++, piezaSeleccionada);
+        enProceso.add(pieza);
+        entrarEnMaquina(pieza, primera);
+    }
+
+    /** La pieza entra a la máquina {@code indice}, que toma la carga de la etapa. */
+    private void entrarEnMaquina(PiezaEnProceso pieza, int indice) {
+        Etapa etapa = pieza.entrar(indice);
+        inventario.get(indice).ocupar(etapa.carga());
+    }
+
+    /** Indica si el almacén tiene todos los materiales que gasta la pieza. O(m), m materiales. */
+    private boolean hayMaterialesPara(TipoPieza pieza) {
+        for (Map.Entry<Material, Integer> gasto : pieza.materiales().entrySet()) {
+            if (almacen.get(gasto.getKey()) < gasto.getValue()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Busca la primera máquina disponible de un tipo, en el orden del inventario.
+     *
+     * <p>Complejidad: O(n).</p>
+     *
+     * @return su índice, o -1 si no hay ninguna disponible
+     */
+    private int buscarDisponible(TipoMaquina tipo) {
+        for (int indice = 0; indice < inventario.size(); indice++) {
+            Maquina maquina = inventario.get(indice);
+            if (maquina.tipo() == tipo && maquina.disponible()) {
+                return indice;
+            }
+        }
+        return -1;
+    }
+
+    /**
      * Paso 7b: la economía del tick.
      *
-     * <p>Cada máquina que produce (operando o en alarma) ingresa en proporción a su carga; en alarma,
-     * solo el {@link ConfiguracionPlanta#PRODUCCION_EN_ALARMA} por ciento, porque trabaja con el
-     * fallo en curso. Cada técnico ocupado cobra su mano de obra. Una máquina detenida no tiene un costo aparte: el
-     * castigo es que no produce. Si la caja baja de 0, la compañía entra en quiebra.</p>
+     * <p>Cada técnico ocupado cobra su mano de obra. Desde la Entrega 3 no hay ingreso por producir:
+     * la plata entra al vender productos en la ensambladora. Para la disponibilidad, una máquina
+     * produjo si tiene una pieza y está operando o en alarma. Si la caja baja de 0, la compañía
+     * entra en quiebra.</p>
      *
      * <p>Complejidad: O(n + t), con n las máquinas y t los técnicos.</p>
      */
     private void contabilizar() {
         boolean estabaEnQuiebra = contabilidad.enQuiebra();
         for (Maquina maquina : inventario) {
-            boolean produce = maquina.estado() == EstadoMaquina.OPERANDO
-                    || maquina.estado() == EstadoMaquina.EN_ALARMA;
+            boolean produce = maquina.ocupada() && (maquina.estado() == EstadoMaquina.OPERANDO
+                    || maquina.estado() == EstadoMaquina.EN_ALARMA);
             contabilidad.registrarMaquina(produce);
-            if (produce) {
-                long ingreso = ConfiguracionPlanta.INGRESO_POR_TICK * maquina.carga() / 100;
-                if (maquina.estado() == EstadoMaquina.EN_ALARMA) {
-                    ingreso = ingreso * ConfiguracionPlanta.PRODUCCION_EN_ALARMA / 100;
-                }
-                contabilidad.ingresar(ingreso);
-            }
         }
         for (Tecnico tecnico : tecnicos) {
             if (!tecnico.estaLibre()) {
@@ -657,6 +783,9 @@ public final class Planta {
         puntajeDelTick = 0;
         llenarAlmacenInicial();
         piezaSeleccionada = null;
+        enProceso.clear();
+        bodega.clear();
+        siguienteIdPieza = 1;
         // El modo no se toca: reiniciar en medio de una demostración en manual sigue en manual.
         registrar("Planta reiniciada con semilla " + semilla + " (modo " + modo.descripcion() + ")");
         notificar();
@@ -1021,6 +1150,40 @@ public final class Planta {
      */
     public void cambiarPiezaSeleccionada(TipoPieza pieza) {
         piezaSeleccionada = pieza;
+    }
+
+    /**
+     * Suma dinero a la caja. Desde la Entrega 3 la plata entra al vender productos: lo usará la
+     * ensambladora para pagarle a la compañía (commit E3-9). Es del paquete: la API no lo expone.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @param monto dinero que entra; no puede ser negativo
+     */
+    void ingresar(long monto) {
+        contabilidad.ingresar(monto);
+    }
+
+    /**
+     * Devuelve las piezas que están dentro de la fábrica, en orden de entrada.
+     *
+     * <p>Complejidad: O(1): es una vista no modificable.</p>
+     *
+     * @return piezas en proceso
+     */
+    public List<PiezaEnProceso> piezasEnProceso() {
+        return Collections.unmodifiableList(enProceso);
+    }
+
+    /**
+     * Devuelve el contenido de la bodega, de la pieza más antigua a la más reciente.
+     *
+     * <p>Complejidad: O(b): es una copia.</p>
+     *
+     * @return piezas terminadas en orden de llegada
+     */
+    public List<TipoPieza> bodega() {
+        return List.copyOf(bodega);
     }
 
     /** Quita los espacios a los lados y pasa a mayúsculas. */

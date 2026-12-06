@@ -52,6 +52,9 @@ public final class Maquina {
     /** Si la máquina tiene una solicitud de overhaul esperando en el montículo (Entrega 2). */
     private boolean overhaulPendiente;
 
+    /** Si hay una pieza dentro de la máquina (Entrega 3). */
+    private boolean ocupada;
+
     /**
      * Fallos ponderados por {@link Prioridad#peso()}, acumulados desde el último overhaul. Es la
      * clave de orden del ranking de fallos: solo cambia con {@link #sumarPuntaje(int)}, que no es
@@ -454,8 +457,47 @@ public final class Maquina {
      * @return {@code true} si está libre
      */
     public boolean estaLibre() {
-        return !alarmaActiva
+        return !alarmaActiva && !ocupada
                 && (estado == EstadoMaquina.OPERANDO || estado == EstadoMaquina.PARADA_MANUAL);
+    }
+
+    /**
+     * Indica si hay una pieza dentro de la máquina (Entrega 3).
+     *
+     * @return {@code true} si está ocupada
+     */
+    public boolean ocupada() {
+        return ocupada;
+    }
+
+    /**
+     * Indica si la máquina puede recibir una pieza: está operando y no tiene otra adentro.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @return {@code true} si está disponible
+     */
+    public boolean disponible() {
+        return estado == EstadoMaquina.OPERANDO && !ocupada;
+    }
+
+    /**
+     * Recibe una pieza: queda ocupada y trabaja con la carga de la etapa.
+     *
+     * @param cargaEtapa carga de la etapa, entre 0 y 100
+     */
+    void ocupar(int cargaEtapa) {
+        cambiarCarga(cargaEtapa);
+        ocupada = true;
+    }
+
+    /**
+     * Suelta su pieza: queda libre y en carga 0. Con carga 0 la probabilidad de fallo es 0, así que
+     * una máquina sin pieza no falla.
+     */
+    void liberar() {
+        ocupada = false;
+        carga = 0;
     }
 
     /**
@@ -565,6 +607,7 @@ public final class Maquina {
         alarmaActiva = false;
         preventivaPendiente = false;
         overhaulPendiente = false;
+        ocupada = false;
         puntajeFallos = 0;
         numeroOverhauls = 0;
         lecturas.vaciar();
