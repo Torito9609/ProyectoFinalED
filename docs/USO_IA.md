@@ -678,6 +678,12 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `README.md` (backend y frontend), `docs/MANUAL_USUARIO.md`, `CLAUDE.md` (secciones 12 y estado), `docs/BITACORA_DESARROLLO.md` | IA | Las vistas y estructuras de la Entrega 3; el manual con las secciones 8 a 10, la guía G y la guía D reescrita |
 | `docs/img/web/mapa-camiones.png`, `fabrica-produccion.png`, `ensambladora.png` | IA | Capturas tomadas con el backend y el frontend corriendo |
 
+### Entrega 3 — Frontend F17: etiqueta del camión encimada (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `escena/Ciudad.tsx` | IA | Kevin reportó la etiqueta encimada; se oculta cerca de los edificios y se escalona por compañía |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
