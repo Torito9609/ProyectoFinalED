@@ -220,7 +220,7 @@ Patrón **Comando**: cada acción deshacible guarda lo necesario para revertirse
 
 **Se pueden deshacer:**
 - Parar o arrancar manualmente una máquina (OPERANDO ↔ PARADA_MANUAL).
-- Cambiar la carga de una máquina.
+- Cambiar la carga de una máquina. **Se quitó en el commit E3-12 (Entrega 3):** ahora la carga la pone la pieza, y en su lugar se deshace el cambio de pieza seleccionada (sección 18).
 
 **No se pueden deshacer:** clasificar, asignar ni inyectar un fallo. Deshacerlas obligaría a reinsertar por el frente de una cola FIFO o a sacar un elemento que no es el siguiente de la cola con prioridad. Ambas cosas violan el tipo abstracto de datos. **Esta explicación debe aparecer en el documento explicativo.**
 

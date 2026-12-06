@@ -569,6 +569,17 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/ProduccionTest.java` | IA | Ruta completa, espera de la máquina siguiente y máquina sin pieza que no falla |
 | Pruebas de la Entrega 2 | IA | Se borraron 2 pruebas del ingreso por carga; 7 que esperaban fallos al azar ahora cargan las máquinas o inyectan un fallo |
 
+### Entrega 3 — Commit E3-12: endpoints del catálogo, la pieza y los materiales
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorFabrica.java`, `api/dto/CatalogoDto.java`, `PiezaEnProcesoDto.java`, `PiezaSeleccionDto.java`, `CompraMaterialDto.java` | IA | `GET /api/catalogo`, `PUT .../pieza` y `POST .../materiales` |
+| `api/dto/EstadoPlantaDto.java`, `MaquinaDto.java` | IA | Pieza seleccionada, almacén, piezas en proceso, bodega y `ocupada` |
+| `servicio/ServicioSimulacion.java`, `api/ControladorOperador.java` | IA | Métodos nuevos; se quitan `cambiarCarga` y `PUT .../carga` |
+| `modelo/comandos/CambiarCargaMaquina.java`, `api/dto/CargaDto.java` | — | Borrados |
+| `api/ControladorFabricaTest.java` y pruebas ajustadas | IA | Tres pruebas nuevas; se borra la del endpoint de la carga y se adaptan dos que la usaban |
+| `docs/API.md` | IA | Sección 4f y aviso del cambio incompatible |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

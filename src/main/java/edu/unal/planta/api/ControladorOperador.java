@@ -1,13 +1,11 @@
 package edu.unal.planta.api;
 
 import edu.unal.planta.api.dto.AsignacionDto;
-import edu.unal.planta.api.dto.CargaDto;
 import edu.unal.planta.api.dto.EstadoPlantaDto;
 import edu.unal.planta.api.dto.InyeccionFalloDto;
 import edu.unal.planta.servicio.ServicioSimulacion;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -62,20 +60,6 @@ public class ControladorOperador {
     @PostMapping("/maquinas/{indice}/parar-o-arrancar")
     public EstadoPlantaDto pararOArrancar(@PathVariable int id, @PathVariable int indice) {
         return servicio.pararOArrancar(id, indice);
-    }
-
-    /**
-     * {@code PUT /api/companias/{id}/maquinas/{indice}/carga}: cambia la carga. Se puede deshacer.
-     *
-     * @param id     id de la compañía
-     * @param indice posición de la máquina en el inventario
-     * @param cuerpo la carga nueva
-     * @return el estado de la compañía después de la acción
-     */
-    @PutMapping("/maquinas/{indice}/carga")
-    public EstadoPlantaDto cambiarCarga(@PathVariable int id, @PathVariable int indice,
-                                        @RequestBody CargaDto cuerpo) {
-        return servicio.cambiarCarga(id, indice, cuerpo.carga());
     }
 
     /**

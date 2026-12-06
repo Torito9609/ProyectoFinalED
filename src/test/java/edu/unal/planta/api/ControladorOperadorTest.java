@@ -2,7 +2,6 @@ package edu.unal.planta.api;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -74,26 +73,10 @@ class ControladorOperadorTest {
     }
 
     @Test
-    @DisplayName("una magnitud que no existe o una carga fuera de rango responden 400")
+    @DisplayName("una magnitud que no existe responde 400")
     void entradaInvalida() throws Exception {
         inyectar(0, "{\"indiceSensor\": 0, \"magnitud\": \"ENORME\"}")
                 .andExpect(status().isBadRequest());
-        mvc.perform(put("/api/companias/0/maquinas/0/carga")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"carga\": 150}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.mensaje").value("La carga debe estar entre 0 y 100: 150"));
-    }
-
-    @Test
-    @DisplayName("cambiar la carga la apila en la pila de deshacer")
-    void cambiarCarga() throws Exception {
-        mvc.perform(put("/api/companias/0/maquinas/1/carga")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"carga\": 35}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.maquinas[1].carga").value(35))
-                .andExpect(jsonPath("$.pilaDeshacer.length()").value(1));
     }
 
     @Test

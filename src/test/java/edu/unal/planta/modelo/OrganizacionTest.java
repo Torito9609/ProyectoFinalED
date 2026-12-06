@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import edu.unal.planta.modelo.comandos.CambiarCargaMaquina;
+import edu.unal.planta.modelo.comandos.PararOArrancarMaquina;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -210,17 +210,15 @@ class OrganizacionTest {
         Organizacion organizacion = organizacionEnManual();
         Planta compania = organizacion.compania(0);
         Maquina vieja = llevarAReemplazo(organizacion, compania, 0);
-        int cargaVieja = vieja.carga();
-        compania.ejecutar(new CambiarCargaMaquina(vieja, 50));
         organizacion.aprobarOverhaul(0, 0);
+        compania.ejecutar(new PararOArrancarMaquina(vieja));
 
         Maquina nueva = compania.reemplazarMaquina(0);
-        int carga = nueva.carga();
 
         compania.deshacer();
-        assertEquals(carga, nueva.carga(), "deshacer no toca la máquina nueva");
+        assertEquals(EstadoMaquina.OPERANDO, nueva.estado(), "deshacer no toca la máquina nueva");
         assertEquals("Tick " + organizacion.tickActual() + ": Descartado, la máquina fue reemplazada: "
-                + "Carga " + vieja.etiqueta() + ": " + cargaVieja + "% → 50%", compania.bitacora().getLast());
+                + "Parar " + vieja.etiqueta(), compania.bitacora().getLast());
 
         assertFalse(organizacion.asignarSiguienteOverhaul());
         assertTrue(organizacion.siguienteOverhaul().isEmpty(), "la solicitud vieja salió por la cima");

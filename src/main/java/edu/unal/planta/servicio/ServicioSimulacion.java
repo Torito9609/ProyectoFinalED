@@ -1,5 +1,6 @@
 package edu.unal.planta.servicio;
 
+import edu.unal.planta.api.dto.CatalogoDto;
 import edu.unal.planta.api.dto.EstadoPlantaDto;
 import edu.unal.planta.api.dto.MapaDto;
 import edu.unal.planta.api.dto.EntradaRankingDto;
@@ -16,6 +17,7 @@ import edu.unal.planta.modelo.ConfiguracionPlanta;
 import edu.unal.planta.modelo.EstadoMaquina;
 import edu.unal.planta.modelo.Magnitud;
 import edu.unal.planta.modelo.Maquina;
+import edu.unal.planta.modelo.Material;
 import edu.unal.planta.modelo.ModoSimulacion;
 import edu.unal.planta.modelo.Organizacion;
 import edu.unal.planta.modelo.Planta;
@@ -24,7 +26,8 @@ import edu.unal.planta.modelo.SolicitudOverhaul;
 import edu.unal.planta.modelo.TecnicoExterno;
 import edu.unal.planta.modelo.TipoFallo;
 import edu.unal.planta.modelo.TipoMaquina;
-import edu.unal.planta.modelo.comandos.CambiarCargaMaquina;
+import edu.unal.planta.modelo.TipoPieza;
+import edu.unal.planta.modelo.comandos.CambiarPiezaSeleccionada;
 import edu.unal.planta.modelo.comandos.PararOArrancarMaquina;
 import java.util.List;
 import java.util.ArrayList;
@@ -265,25 +268,54 @@ public class ServicioSimulacion {
     }
 
     /**
-     * Cambia la carga de una máquina. Se apila para poder deshacerla.
+     * Devuelve el catálogo de materiales, piezas y productos (Entrega 3). No cambia durante la
+     * partida.
      *
-     * <p>Si la carga nueva es igual a la actual no se hace nada, como en la Entrega 1: apilar una
-     * acción que no cambia nada solo ensuciaría la pila de deshacer.</p>
-     *
-     * @param idCompania    id de la compañía
-     * @param indiceMaquina posición de la máquina en el inventario
-     * @param carga         porcentaje nuevo, entre 0 y 100
-     * @return el estado de la compañía después de la acción
-     * @throws NoEncontradoException    si la compañía o la máquina no existen
-     * @throws IllegalArgumentException si la carga está fuera de rango
+     * @return el catálogo, inmutable
      */
-    public synchronized EstadoPlantaDto cambiarCarga(int idCompania, int indiceMaquina, int carga) {
+    public synchronized CatalogoDto catalogo() {
+        return CatalogoDto.crear();
+    }
+
+    /**
+     * Cambia la pieza que fabrica una compañía. Se apila para poder deshacerla. Si la pieza es la
+     * misma que ya fabrica no se hace nada, como con las demás acciones.
+     *
+     * @param idCompania id de la compañía
+     * @param tipo       código de la pieza, o {@code null} para no fabricar ninguna
+     * @return el estado de la compañía después de la acción
+     * @throws NoEncontradoException    si la compañía no existe
+     * @throws IllegalArgumentException si la pieza no existe
+     * @throws IllegalStateException    si la compañía está en quiebra
+     */
+    public synchronized EstadoPlantaDto cambiarPieza(int idCompania, String tipo) {
         Planta planta = buscarCompania(idCompania);
-        Maquina maquina = buscarMaquina(planta, indiceMaquina);
-        CambiarCargaMaquina comando = new CambiarCargaMaquina(maquina, carga);
-        if (maquina.carga() != carga) {
-            planta.ejecutar(comando);
+        TipoPieza pieza = tipo == null ? null : convertir(TipoPieza.class, tipo, "la pieza");
+        if (pieza != planta.piezaSeleccionada()) {
+            planta.ejecutar(new CambiarPiezaSeleccionada(planta, pieza));
         }
+        return EstadoPlantaDto.desde(planta, enEjecucion);
+    }
+
+    /**
+     * Compra material para una compañía. No se deshace.
+     *
+     * @param idCompania id de la compañía
+     * @param material   código del material
+     * @param cantidad   unidades a comprar
+     * @return el estado de la compañía después de la compra
+     * @throws NoEncontradoException    si la compañía no existe
+     * @throws IllegalArgumentException si el material no existe o la cantidad falta o no es positiva
+     * @throws IllegalStateException    si la compañía está en quiebra, se pasa del tope o no alcanza
+     *                                  la caja
+     */
+    public synchronized EstadoPlantaDto comprarMaterial(int idCompania, String material, Integer cantidad) {
+        Planta planta = buscarCompania(idCompania);
+        Material valor = convertir(Material.class, material, "el material");
+        if (cantidad == null) {
+            throw new IllegalArgumentException("Falta la cantidad");
+        }
+        planta.comprarMaterial(valor, cantidad);
         return EstadoPlantaDto.desde(planta, enEjecucion);
     }
 

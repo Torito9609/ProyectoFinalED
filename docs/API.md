@@ -12,6 +12,11 @@ endpoint cambia, se cambia aquí primero.
   0), que es la misma en todas las respuestas. El id de una compañía es su índice en la organización.
   Nada se elimina, así que los ids no cambian.
 
+> **Cambio del commit E3-12 (Entrega 3), incompatible:** se quitó `PUT .../maquinas/{indice}/carga`.
+> Ahora la carga de cada máquina la pone la pieza que tiene adentro (0 si no tiene). En su lugar
+> están `PUT .../pieza` y `POST .../materiales` (sección 4f). Ya no hay ingreso por tick: la plata
+> entra al vender productos (hito 4).
+
 > **Cambio del commit 19 (Entrega 2):** las rutas `/api/planta/...` pasaron a
 > `/api/companias/{id}/...`, y `GET /api/planta` pasó a `GET /api/companias/{id}`. `/api/simulacion`
 > se conserva: el reloj es uno solo para toda la organización. En las máquinas, `tipo` pasó a ser el
@@ -69,10 +74,10 @@ presupuesto inicial). Es el momento de mostrar el `ResumenPartida`.
 }
 ```
 
-Cada elemento de `companias` es un `ResumenCompania` (sección 3). `ingresos` es la producción
-(cada máquina operando produce en proporción a su carga; **en alarma, a media capacidad**),
+Cada elemento de `companias` es un `ResumenCompania` (sección 3). `ingresos` es lo que
+entró a la caja (desde la Entrega 3, solo las ventas de productos),
 `numeroFallos` cuenta las órdenes P1 a P3 y `disponibilidad` es la fracción del tiempo en que las
-máquinas produjeron (de 0 a 1).
+máquinas produjeron (de 0 a 1): desde la Entrega 3, una máquina produce si tiene una pieza adentro.
 
 > **Dificultad: pospuesta.** No hay niveles de dificultad: `reiniciar` no recibe cuerpo.
 
@@ -136,7 +141,7 @@ pero no opera y todas sus acciones responden `409`.
       "tipo": "PRENSA",
       "tipoDescripcion": "Prensa hidráulica",
       "estado": "OPERANDO",
-      "carga": 80,
+      "carga": 60,
       "ticksDesdeMantenimiento": 14,
       "intervaloPreventivo": 60,
       "tieneAnomalia": false,
@@ -145,6 +150,7 @@ pero no opera y todas sus acciones responden `409`.
       "numeroOverhauls": 0,
       "recomendacion": "NINGUNA",
       "overhaulPendiente": false,
+      "ocupada": true,
       "sensores": [
         { "nombre": "Temperatura aceite", "unidad": "°C", "nominal": 55.0,
           "umbralAdvertencia": 70.0, "umbralAlto": 80.0, "umbralCritico": 90.0,
@@ -191,7 +197,13 @@ pero no opera y todas sus acciones responden `409`.
   "bitacora": [
     "Tick 10: Clasificado: OT-2 BOMBA-01 → P3 MEDIA",
     "Tick 10: Luis atiende OT-2 BOMBA-01 (P3, 6 ticks)"
-  ]
+  ],
+  "piezaSeleccionada": "EJE",
+  "almacen": { "METAL": 18, "POLIMERO": 20, "ELECTRONICO": 20 },
+  "piezasEnProceso": [
+    { "id": 1, "tipo": "EJE", "indiceMaquina": 1, "ticksRestantes": 3, "etapasPendientes": 1 }
+  ],
+  "bodega": ["EJE", "EJE"]
 }
 ```
 
@@ -224,14 +236,12 @@ su propia pila de deshacer.
 |---|---|---|---|
 | `POST` | `/api/companias/{id}/maquinas/{indice}/inyectar-fallo` | `{ "indiceSensor": 0, "magnitud": "SEVERA" }` | No |
 | `POST` | `/api/companias/{id}/maquinas/{indice}/parar-o-arrancar` | — | Sí |
-| `PUT` | `/api/companias/{id}/maquinas/{indice}/carga` | `{ "carga": 60 }` | Sí |
 | `POST` | `/api/companias/{id}/deshacer` | — | — |
 
 - **Inyectar fallo:** `magnitud` es `LEVE`, `MODERADA` o `SEVERA`. Se rechaza si la máquina ya tiene
   un fallo activo (`tieneAnomalia` o `alarmaActiva`): conviene deshabilitar el botón en ese caso.
 - **Parar o arrancar:** solo aplica si la máquina está `OPERANDO` (la para) o `PARADA_MANUAL` (la
   arranca). Conviene deshabilitar el botón en los demás estados.
-- **Carga:** de 0 a 100. Si es igual a la actual, no se apila nada.
 - **Deshacer:** revierte la cima de la pila. Si la simulación ya cambió ese estado (por ejemplo, una
   alarma crítica detuvo la máquina), la acción se **descarta** sin revertirse, y la bitácora lo
   explica. Esa respuesta también es `200`.
@@ -482,6 +492,58 @@ costos.
 
 ---
 
+## 4f. Producción: catálogo, pieza y materiales (Entrega 3)
+
+| Método | Ruta | Cuerpo | Respuesta | Se puede deshacer |
+|---|---|---|---|---|
+| `GET` | `/api/catalogo` | — | `Catalogo` | — |
+| `PUT` | `/api/companias/{id}/pieza` | `{ "tipo": "EJE" }` o `{ "tipo": null }` | `EstadoPlanta` | Sí |
+| `POST` | `/api/companias/{id}/materiales` | `{ "material": "METAL", "cantidad": 10 }` | `EstadoPlanta` | No |
+
+Una fábrica compra **material** y fabrica la **pieza seleccionada**. Cada pieza gasta su material al
+entrar y recorre las máquinas de su **ruta** en orden: en cada etapa la máquina toma la carga de la
+etapa y tarda sus ticks. Una máquina con pieza está `ocupada`; sin pieza tiene carga 0 y no falla. Si
+la máquina siguiente no está disponible, la pieza espera ocupando la actual. Al terminar la ruta, la
+pieza va a la **bodega** (tope 60; si está llena, la pieza se pierde).
+
+- **Pieza:** `null` es "ninguna": no entran piezas nuevas, pero las que ya están adentro terminan.
+  Si es la misma que ya fabrica, no se apila nada. En la pila aparece como `"Pieza: ninguna → Eje"`.
+- **Materiales:** se cobran de la caja. `409` si se pasa del tope del almacén (50 por material), si
+  no alcanza la caja o si la compañía está en quiebra; `400` si la cantidad no es positiva.
+
+**`Catalogo`** (ejemplo recortado):
+
+```json
+{
+  "materiales": [ { "codigo": "METAL", "descripcion": "Metal", "precio": 1000 }, "..." ],
+  "piezas": [
+    { "codigo": "EJE", "descripcion": "Eje", "materiales": { "METAL": 2 },
+      "ruta": [ { "tipoMaquina": "TORNO", "carga": 60, "ticks": 4 },
+                { "tipoMaquina": "HORNO", "carga": 40, "ticks": 3 } ] },
+    "..."
+  ],
+  "productos": [
+    { "codigo": "VENTILADOR", "descripcion": "Ventilador",
+      "piezas": { "EJE": 1, "CARCASA": 1, "PLACA": 1 }, "ticks": 3, "precio": 20000 },
+    "..."
+  ],
+  "topeMaterial": 50,
+  "topeBodega": 60
+}
+```
+
+**Campos nuevos de `EstadoPlanta`:**
+
+| Campo | Estructura | Cómo leerlo |
+|---|---|---|
+| `piezaSeleccionada` | — | Código de la pieza que fabrica, o `null` |
+| `almacen` | `EnumMap` (arreglo indexado por el material) | Unidades de cada material |
+| `piezasEnProceso` | `ArrayList`; cada pieza guarda sus etapas en una **cola FIFO** | En orden de entrada. `indiceMaquina` es dónde está; `ticksRestantes = 0` significa que terminó su etapa y espera la máquina siguiente |
+| `bodega` | **Cola FIFO** con tope | De la más antigua (la primera que se lleva el camión) a la más reciente |
+| `maquinas[i].ocupada` | — | Si la máquina tiene una pieza adentro |
+
+---
+
 ## 5. Errores
 
 Todos los errores tienen el mismo cuerpo, con el mensaje en español listo para mostrar:
@@ -492,7 +554,7 @@ Todos los errores tienen el mismo cuerpo, con el mensaje en español listo para 
 
 | Código | Cuándo | Ejemplo de mensaje |
 |---|---|---|
-| `400` | Entrada inválida: carga fuera de rango, magnitud, modo o especialidad inexistentes, ventana del historial inválida, JSON mal formado, índice que no es un número | `La carga debe estar entre 0 y 100: 150` |
+| `400` | Entrada inválida: pieza o material inexistentes, cantidad no positiva, magnitud, modo o especialidad inexistentes, ventana del historial inválida, JSON mal formado, índice que no es un número | `La cantidad debe ser positiva: 0` |
 | `404` | La compañía, la máquina o el sensor no existen | `No existe una compañía con id 99` |
 | `409` | La acción no se permite en el estado actual (también si la compañía está en quiebra, o un botón del modo manual en automático o sin nada que hacer), o el nombre o la etiqueta ya existen | `No se puede inyectar un fallo en PRENSA-01: ya tiene un fallo activo` |
 
@@ -514,5 +576,5 @@ Probar desde la terminal:
 curl -X POST localhost:8080/api/simulacion/paso
 curl localhost:8080/api/companias
 curl localhost:8080/api/companias/0
-curl -X PUT -H 'Content-Type: application/json' -d '{"carga": 60}' localhost:8080/api/companias/0/maquinas/0/carga
+curl -X PUT -H 'Content-Type: application/json' -d '{"tipo": "EJE"}' localhost:8080/api/companias/0/pieza
 ```
