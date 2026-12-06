@@ -36,6 +36,35 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, cierre — 2026-12-06 — Hito 6: documentación (E3-16, E3-17 y F16)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-16: la tercera parte del documento explicativo (secciones 20 a 28).
+- E3-17: el README del backend y del frontend, el manual de usuario (secciones 8 a 10 nuevas, guía
+  G, guía D reescrita, preguntas frecuentes y glosario), tres capturas nuevas, la lista de
+  entregables y la medición del uso de IA.
+- **Los seis hitos de la Entrega 3 están terminados** en la rama `entrega-3` de los dos repositorios.
+
+### Incidencias
+- La guía D del manual (el montículo de overhauls) tenía números exactos de una partida automática
+  de la Entrega 2. Ahora una máquina sin pieza no falla, así que sin producción no aparecen
+  recomendaciones. Se reescribió sin números: con motores en producción continua la primera aparece
+  hacia el tick 350, y en manual se llega inyectando fallos severos.
+
+### Verificación
+- `./mvnw test`: 185 pruebas en verde. Frontend: build y lint sin errores.
+- `git blame`: el código fuente de los dos repositorios sale 100 % de commits con `Co-Authored-By`.
+
+### Pendiente
+- Revisión del documento explicativo por el equipo.
+- Video de la Entrega 3.
+- Integrar `entrega-3` en `main` en los dos repositorios, y crear la etiqueta (con permiso).
+- Detalle visual: en el mapa, la etiqueta de un camión se encima a veces con la de la ensambladora.
+- Opcional: un script de la API para la guía D, con números exactos.
+
+---
+
 ## Entrega 3, hito 5 — 2026-12-06 — Reglas y calibración (E3-10, F15 y E3-15)
 **Responsable:** Kevin Toro, con Claude Code.
 
@@ -1113,7 +1142,7 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Terminado** (2026-12-06), con el frontend (F15) |
-| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **En curso**: E3-16 hecho (2026-12-06) |
+| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **Terminado** (2026-12-06) |
 
 **Después de la etapa F:**
 

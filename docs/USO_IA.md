@@ -671,6 +671,13 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 |---|---|---|
 | `docs/DOCUMENTO_EXPLICATIVO.md` (tercera parte, secciones 20 a 28) | IA | Redactada sobre el diseño de la sección 18 de `CLAUDE.md` y el código real; **pendiente de revisión del equipo** |
 
+### Entrega 3 — Commit E3-17: cierre de la documentación
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `README.md` (backend y frontend), `docs/MANUAL_USUARIO.md`, `CLAUDE.md` (secciones 12 y estado), `docs/BITACORA_DESARROLLO.md` | IA | Las vistas y estructuras de la Entrega 3; el manual con las secciones 8 a 10, la guía G y la guía D reescrita |
+| `docs/img/web/mapa-camiones.png`, `fabrica-produccion.png`, `ensambladora.png` | IA | Capturas tomadas con el backend y el frontend corriendo |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
@@ -702,3 +709,19 @@ el problema y su dominio, la elección y justificación de cada estructura, las 
 simulación, los valores de las máquinas y los sensores (Cristian), el diseño del juego de gestión
 (Kevin), la aprobación o el rechazo de cada propuesta antes de implementarla y la revisión de cada
 commit. Todo eso está registrado, con fecha, en `CLAUDE.md` y en `docs/BITACORA_DESARROLLO.md`.
+
+**Medición al cerrar la Entrega 3 (6 de diciembre de 2026)**, con el mismo método (`git blame` sobre la
+rama `entrega-3` de cada repositorio):
+
+| Código | Líneas | De commits con `Co-Authored-By` |
+|---|---|---|
+| Backend, `src/main/java` | 10.732 | 10.732 (100 %) |
+| Backend, `src/test/java` | 3.905 | 3.905 (100 %) |
+| Frontend, `src` | 5.472 | 5.472 (100 %) |
+
+En el backend, 92 de los 101 commits llevan la línea `Co-Authored-By`; los otros son los mismos de la
+Entrega 2 (merges, ediciones del README desde GitHub y el diseño inicial). **El código fuente sigue
+siendo 100 % generado con IA.** En la Entrega 3, el equipo aportó la propuesta de la cadena de
+producción (Cristian), la decisión de simplificarla, las tres decisiones de diseño (una línea por
+compañía, el jugador decide la producción, quitar la carga), la división en hitos, la revisión de cada
+commit y la decisión de calibrar con el script (Kevin).

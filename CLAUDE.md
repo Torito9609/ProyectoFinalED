@@ -5,7 +5,7 @@ Equipo: **Cristian Robayo** y **Kevin Toro**.
 
 Este documento es la fuente de verdad del diseño. Cualquier cambio de decisión se registra aquí antes de implementarlo.
 
-**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **La Entrega 3 (final) está en diseño:** grafos, con un mapa de la ciudad por donde viajan camiones con Dijkstra, y la cadena material → pieza → producto. Su diseño está en la sección 18 y su plan de commits en la sección 19. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
+**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **La Entrega 3 (final) está terminada en la rama `entrega-3`** de los dos repositorios (6 de diciembre de 2026), pendiente de integrar en `main`: grafos, con un mapa de la ciudad por donde viajan camiones con Dijkstra, y la cadena material → pieza → producto. Su diseño está en la sección 18 y su plan por hitos en la sección 19. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
 
 ---
 
@@ -341,10 +341,10 @@ Qué muestra cada panel:
 - [ ] Video de máximo 5 minutos (enlace en el README)
 
 **Entrega 3 (este repositorio):**
-- [ ] Javadoc de las clases nuevas, con la complejidad de `Grafo` y de Dijkstra
-- [ ] `docs/API.md` con los endpoints nuevos y el aviso de que se quitó `PUT .../carga`
-- [ ] `docs/DOCUMENTO_EXPLICATIVO.md`: una sección de la Entrega 3 (el grafo, Dijkstra con datos que cambian, las rutas como colas y el orden de máquinas que evita el bloqueo mutuo)
-- [ ] `docs/MANUAL_USUARIO.md`, `README.md` y `docs/USO_IA.md` actualizados
+- [x] Javadoc de las clases nuevas, con la complejidad de `Grafo` y de Dijkstra
+- [x] `docs/API.md` con los endpoints nuevos y el aviso de que se quitó `PUT .../carga`
+- [x] `docs/DOCUMENTO_EXPLICATIVO.md`: una sección de la Entrega 3 (el grafo, Dijkstra con datos que cambian, las rutas como colas y el orden de máquinas que evita el bloqueo mutuo). **Pendiente de revisión del equipo**
+- [x] `docs/MANUAL_USUARIO.md`, `README.md` y `docs/USO_IA.md` actualizados
 - [ ] Video de máximo 5 minutos (enlace en el README)
 
 ---

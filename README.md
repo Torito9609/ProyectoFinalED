@@ -19,7 +19,11 @@ Encima de eso hay:
   recomendación de overhaul o reemplazo;
 - un **modo manual**, que convierte la simulación en un juego de gestión: el jugador decide qué
   hacer, cuándo y con qué recurso, y paga por ello, en partidas de 1000 ticks con caja y quiebra;
-- un **historial** de fallos y de costo que se consulta por una ventana de ticks.
+- un **historial** de fallos y de costo que se consulta por una ventana de ticks;
+- desde la **Entrega 3**, una **cadena de producción**: las fábricas compran material y fabrican
+  piezas que recorren sus máquinas; un **camión** las lleva por un **mapa de la ciudad** (un grafo)
+  hasta una **ensambladora**, eligiendo su ruta con **Dijkstra**, y ahí se arman productos que se
+  venden. Es la única forma de que entre plata.
 
 **Este repositorio es el backend** (Spring Boot): expone la simulación como una API REST. La interfaz
 es un frontend web en otro repositorio, un diorama 3D donde **cada estructura de datos es un objeto
@@ -34,11 +38,13 @@ P1–P4 un tablero de cuatro carriles y la pila un montón de carpetas.
 
 ![La vista del superusuario](docs/img/web/dashboard-superusuario.png)
 
+![El mapa de la ciudad con los camiones y su ruta de Dijkstra](docs/img/web/mapa-camiones.png)
+
 ## Estructuras de datos utilizadas
 
 La justificación completa de cada decisión está en
-[`docs/DOCUMENTO_EXPLICATIVO.md`](docs/DOCUMENTO_EXPLICATIVO.md): la primera parte cubre la Entrega 1
-y la segunda la Entrega 2.
+[`docs/DOCUMENTO_EXPLICATIVO.md`](docs/DOCUMENTO_EXPLICATIVO.md): la primera parte cubre la Entrega 1,
+la segunda la Entrega 2 y la tercera la Entrega 3.
 
 **Entrega 1:** las **cinco** estructuras lineales del enunciado.
 
@@ -61,8 +67,20 @@ y la segunda la Entrega 2.
 | Colas FIFO | `ArrayDeque` | Técnicos libres por especialidad y técnicos del fabricante |
 | Árbol de segmentos | **Propio** (`ArbolSegmentos`) | Total y pico de fallos y de costo entre dos ticks |
 
-Hay dos estructuras implementadas a mano, porque la librería estándar de Java no las ofrece: la
-**cola circular** que sobrescribe el elemento más antiguo al llenarse, y el **árbol de segmentos**.
+**Entrega 3:** grafos. Un mapa de la ciudad, piezas que recorren máquinas, camiones y una ensambladora.
+
+| Estructura | Implementación | Para qué se usa |
+|---|---|---|
+| Grafo ponderado no dirigido | **Propio** (`Grafo`, lista de adyacencia) | Mapa de la ciudad: intersecciones y calles |
+| Montículo dentro de Dijkstra | `PriorityQueue` con descarte perezoso | La ruta más barata del camión, recalculada en cada intersección |
+| Grafo de espera (una regla, no se construye) | El orden de `TipoMaquina` | Garantiza que dos piezas nunca se esperan entre sí |
+| Cola FIFO | `ArrayDeque<Etapa>` | Las máquinas que le faltan a cada pieza |
+| Cola FIFO con tope | `ArrayDeque<TipoPieza>` | Bodega de piezas terminadas; el camión se lleva las primeras |
+| Arreglo indexado por enum | `EnumMap` | Almacén de materiales, recetas e inventario de la ensambladora |
+
+Hay tres estructuras implementadas a mano, porque la librería estándar de Java no las ofrece: la
+**cola circular** que sobrescribe el elemento más antiguo al llenarse, el **árbol de segmentos** y el
+**grafo** con Dijkstra.
 
 ## Requisitos
 
@@ -146,9 +164,10 @@ src/main/java/edu/unal/planta/
 ├── api/                 controladores REST (rutas /api/...)
 │   └── dto/             records inmutables que viajan como JSON (copias del estado)
 ├── servicio/             dueño único del modelo y reloj de la simulación
-├── estructuras/          estructuras propias y genéricas (ColaCircular, ArbolSegmentos)
+├── estructuras/          estructuras propias y genéricas (ColaCircular, ArbolSegmentos, Grafo)
 └── modelo/               dominio y simulación; Java puro, no conoce la vista ni el framework
     └── comandos/         acciones del operador que se pueden deshacer
+herramientas/Calibracion.java   juega partidas con estrategias fijas para calibrar la economía (no es parte de la aplicación)
 ```
 
 Desde la Entrega 2 este repositorio es el **backend**: la vista es un frontend web en otro
@@ -168,12 +187,12 @@ La interfaz Swing de la Entrega 1 se retiró del código. Ella y su manual se co
 
 ## Flujo de trabajo con Git
 
-Todo el trabajo de las entregas 1 y 2 está integrado en `main`, que es la rama que se entrega y la
-que debe compilar siempre. Las ramas de trabajo (`desarrollo` en la Entrega 1 y `entrega-2` en la
-Entrega 2) se borraron al cerrar la Entrega 2. Cada entrega queda marcada con una etiqueta
-(`entrega-1`).
+El trabajo de las entregas 1 y 2 está integrado en `main`, que es la rama que se entrega y la que debe
+compilar siempre. Las ramas de trabajo (`desarrollo` en la Entrega 1 y `entrega-2` en la Entrega 2) se
+borraron al cerrar la Entrega 2. Cada entrega queda marcada con una etiqueta (`entrega-1`). La Entrega
+3 se trabaja en la rama `entrega-3`, en los dos repositorios, hasta integrarla en `main`.
 
-Para trabajo nuevo (por ejemplo, la etapa G para la entrega final):
+Para trabajo nuevo:
 
 1. Se crea una rama desde `main` y los commits van ahí, nunca directo sobre `main`.
 2. La rama se integra a `main` solo cuando `./mvnw test` pasa completo.
@@ -235,3 +254,18 @@ respalda a [`docs/USO_IA.md`](docs/USO_IA.md).
 | Niveles de dificultad | Pospuesto (ver `CLAUDE.md`, sección 16) |
 | Manual de usuario de la Entrega 2 (versión web) | Listo |
 | Video de la Entrega 2 | Pendiente |
+
+**Entrega 3** (rama `entrega-3`; el avance detallado está en `docs/BITACORA_DESARROLLO.md`):
+
+| Entregable | Estado |
+|---|---|
+| Diseño y plan por hitos (`CLAUDE.md`, secciones 18 y 19) | Listo |
+| `Grafo` con Dijkstra y mapa con eventos de tráfico | Listo |
+| Materiales, piezas que recorren las máquinas y bodega | Listo |
+| Camión que viaja con Dijkstra | Listo |
+| Ensambladora con una línea por compañía | Listo |
+| Impuesto, costo creciente de las fábricas y calibración | Listo |
+| Endpoints de la Entrega 3 y frontend (mapa, producción, ensambladora) | Listo |
+| Documento explicativo de la Entrega 3 | Listo (pendiente de revisión del equipo) |
+| Manual de usuario de la Entrega 3 | Listo |
+| Video de la Entrega 3 | Pendiente |
