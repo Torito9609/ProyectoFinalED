@@ -519,6 +519,22 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/ConfiguracionPlanta.java` | IA | Constantes del mapa (provisionales) |
 | `modelo/MapaTest.java` | IA | Los tres casos de la sección 19 y el límite de fábricas |
 
+### Entrega 3 — Commit E3-11: endpoint del mapa
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorMapa.java` y `api/dto/MapaDto.java`, `CalleDto.java`, `FabricaMapaDto.java` | IA | `GET /api/mapa`, con la foto armada dentro del método sincronizado del servicio |
+| `servicio/ServicioSimulacion.java` | IA | Método `mapa()` |
+| `api/ControladorMapaTest.java` | IA | Una prueba MockMvc |
+| `docs/API.md` | IA | Sección 4e |
+
+### Entrega 3 — Frontend F11: pestaña del mapa (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `escena/Ciudad.tsx`, `escena/VistaMapa.tsx`, `hud/PanelMapa.tsx`, `estado/useMapa.ts` | IA | La ciudad en 3D con las calles del grafo, los eventos y su panel de cifras |
+| `api/tipos.ts`, `api/cliente.ts`, `colores.ts`, `App.tsx`, `hud/Hud.tsx`, CSS | IA | Tipos y cliente de `GET /api/mapa`, colores de los eventos y la pestaña "Mapa" |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

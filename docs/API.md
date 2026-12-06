@@ -441,6 +441,47 @@ el del peor tick de la organización.
 
 ---
 
+## 4e. Mapa de la ciudad (Entrega 3)
+
+| Método | Ruta | Respuesta |
+|---|---|---|
+| `GET` | `/api/mapa` | `Mapa` |
+
+El mapa es un **grafo**: una cuadrícula de `lado × lado` intersecciones (nodos) unidas por calles
+(aristas). Lo que cuesta recorrer una calle, en ticks, es su peso: 2 sin evento. En cada tick, con
+probabilidad 0,6, aparece un **evento de tráfico** en una calle al azar que le suma entre 1 y 10
+durante 1 a 10 ticks. Los camiones (a partir del hito 3) eligen su ruta con Dijkstra sobre estos
+costos.
+
+**`Mapa`** (ejemplo recortado):
+
+```json
+{
+  "lado": 5,
+  "nodoEnsambladora": 12,
+  "calles": [
+    { "id": 0, "nodoA": 0, "nodoB": 1, "costo": 2, "extraEvento": 0, "ticksEvento": 0 },
+    { "id": 1, "nodoA": 0, "nodoB": 5, "costo": 9, "extraEvento": 7, "ticksEvento": 3 }
+  ],
+  "fabricas": [
+    { "idCompania": 0, "nombre": "Planta Norte", "nodo": 0 },
+    { "idCompania": 1, "nombre": "Planta Centro", "nodo": 4 },
+    { "idCompania": 2, "nombre": "Planta Sur", "nodo": 20 }
+  ]
+}
+```
+
+- **Los nodos no se listan:** son los enteros de `0` a `lado² − 1`, y el nodo de la fila `f` y la
+  columna `c` es `f × lado + c`. Con eso el frontend ubica cada intersección y dibuja cada calle
+  entre `nodoA` y `nodoB`.
+- `calles` viene ordenada por `id` y siempre tiene las mismas calles; solo cambian `costo`,
+  `extraEvento` y `ticksEvento`. Una calle tiene evento si `extraEvento > 0`, y entonces
+  `costo = 2 + extraEvento`.
+- La ensambladora está en el centro y las fábricas en el borde, primero las esquinas. Caben **16
+  fábricas**: crear la 17 responde `409`.
+
+---
+
 ## 5. Errores
 
 Todos los errores tienen el mismo cuerpo, con el mensaje en español listo para mostrar:

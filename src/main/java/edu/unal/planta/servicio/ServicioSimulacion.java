@@ -1,6 +1,7 @@
 package edu.unal.planta.servicio;
 
 import edu.unal.planta.api.dto.EstadoPlantaDto;
+import edu.unal.planta.api.dto.MapaDto;
 import edu.unal.planta.api.dto.EntradaRankingDto;
 import edu.unal.planta.api.dto.EstadoOverhaulsDto;
 import edu.unal.planta.api.dto.EstadoSimulacionDto;
@@ -651,6 +652,18 @@ public class ServicioSimulacion {
      */
     public synchronized List<ResumenCompaniaDto> resumenCompanias() {
         return organizacion.companias().stream().map(ResumenCompaniaDto::desde).toList();
+    }
+
+    /**
+     * Toma una foto del mapa de la ciudad: las calles con su costo actual, los eventos de tráfico,
+     * la ensambladora y las fábricas. Se arma dentro del método sincronizado, como las demás fotos.
+     *
+     * <p>Complejidad: O(E + e + c): las calles, los eventos activos y las compañías.</p>
+     *
+     * @return la foto del mapa, inmutable
+     */
+    public synchronized MapaDto mapa() {
+        return MapaDto.desde(organizacion);
     }
 
     /**

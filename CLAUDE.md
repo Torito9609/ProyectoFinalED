@@ -732,7 +732,7 @@ El margen sube con la complejidad (× 2, × 2,7 y × 3,2): conviene fabricar lo 
 - `GET /api/catalogo`: materiales con su precio, piezas con su receta y su ruta, productos con sus piezas y su precio.
 - `PUT /api/companias/{id}/pieza` (`{"tipo": "EJE"}` o `null`); `POST /api/companias/{id}/materiales` (`{"material", "cantidad"}`); `PUT /api/companias/{id}/camion/umbral`.
 - El estado de la compañía gana el almacén, la pieza seleccionada, las piezas en proceso (con la etapa y los ticks restantes), la bodega, el camión y si cada máquina está ocupada.
-- `GET /api/mapa`: nodos con sus coordenadas, calles con su costo y su evento, la posición de las fábricas y la ensambladora, y cada camión con su nodo, su calle, los ticks restantes y la ruta que calculó.
+- `GET /api/mapa`: el lado de la cuadrícula (los nodos se deducen de él), calles con su costo y su evento, la posición de las fábricas y la ensambladora, y cada camión con su nodo, su calle, los ticks restantes y la ruta que calculó.
 - `GET /api/ensambladora` y `PUT /api/companias/{id}/ensamble/producto`.
 - `POST /api/companias` responde además con el costo cobrado.
 

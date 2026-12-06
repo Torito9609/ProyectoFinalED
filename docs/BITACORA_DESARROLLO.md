@@ -36,6 +36,31 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, hito 1 — 2026-12-06 — La ciudad (E3-2, E3-3 y E3-11)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-2: `Grafo` propio (lista de adyacencia, peso por calle) con Dijkstra.
+- E3-3: `Mapa` de 5 × 5 con eventos de tráfico, conectado al tick de la organización.
+- E3-11: `GET /api/mapa`, documentado en la sección 4e de `docs/API.md`.
+
+### Decisiones
+- Los pesos del grafo van en un arreglo dinámico y no en un `int[]`, porque al construirlo no se
+  sabe cuántas calles tendrá.
+- El mapa tiene su propio `Random` (semilla `maestra × 1000 − 1`), así que los eventos no alteran
+  la simulación de las compañías: las pruebas de la Entrega 2 siguen pasando sin cambios.
+- `GET /api/mapa` no lista los nodos: se deducen del lado (`f × lado + c`).
+- A pedido de Kevin, pruebas sencillas: 5 del grafo, 4 del mapa y 1 del endpoint.
+
+### Verificación
+- `./mvnw test`: 166 pruebas en verde.
+
+### Pendiente
+- El frontend puede empezar la pestaña del mapa.
+- Siguiente: hito 2, empezando por el E3-4 (catálogo).
+
+---
+
 ## Entrega 3, commit E3-1 — 2026-12-06 — Diseño: grafos, piezas y ensambladora, en hitos
 **Responsable:** Kevin Toro, con Claude Code, sobre la propuesta de Cristian Robayo.
 
@@ -973,8 +998,8 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | Hito | Commits | Contenido | Estado |
 |---|---|---|---|
 | 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
-| 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **En curso**: E3-2 y E3-3 hechos (2026-12-06) |
-| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | Pendiente |
+| 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06) |
+| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Siguiente** |
 | 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | Pendiente |
 | 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | Pendiente |
 | 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | Pendiente |
