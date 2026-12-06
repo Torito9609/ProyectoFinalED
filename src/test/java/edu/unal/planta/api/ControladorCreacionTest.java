@@ -1,5 +1,6 @@
 package edu.unal.planta.api;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -37,6 +38,7 @@ class ControladorCreacionTest {
     @DisplayName("crear una compañía responde 201 y la agrega al final, con el id siguiente")
     void crearCompania() throws Exception {
         int total = cantidadDeCompanias();
+        long costo = costoNuevaFabrica();
 
         crearCompania("{\"nombre\": \"  Planta Oriente \"}")
                 .andExpect(status().isCreated())
@@ -47,6 +49,7 @@ class ControladorCreacionTest {
         mvc.perform(get("/api/companias"))
                 .andExpect(jsonPath("$.length()").value(total + 1))
                 .andExpect(jsonPath("$[" + total + "].nombre").value("Planta Oriente"));
+        assertEquals(2 * costo, costoNuevaFabrica(), "la siguiente fábrica cuesta el doble");
     }
 
     @Test
@@ -102,6 +105,11 @@ class ControladorCreacionTest {
                 .andExpect(jsonPath("$[3].tipo").value("COMPRESOR"))
                 .andExpect(jsonPath("$[3].descripcion").value("Compresor de tornillo"))
                 .andExpect(jsonPath("$[3].prefijo").value("COMPRES"));
+    }
+
+    private long costoNuevaFabrica() throws Exception {
+        String json = mvc.perform(get("/api/simulacion")).andReturn().getResponse().getContentAsString();
+        return ((Number) JsonPath.read(json, "$.costoNuevaFabrica")).longValue();
     }
 
     private int cantidadDeCompanias() throws Exception {

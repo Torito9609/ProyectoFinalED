@@ -36,6 +36,212 @@ Secciones que no apliquen se omiten. Las decisiones que **cambien el diseño** a
 
 # Entradas
 
+## Entrega 3, cierre — 2026-12-06 — Hito 6: documentación (E3-16, E3-17 y F16)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-16: la tercera parte del documento explicativo (secciones 20 a 28).
+- E3-17: el README del backend y del frontend, el manual de usuario (secciones 8 a 10 nuevas, guía
+  G, guía D reescrita, preguntas frecuentes y glosario), tres capturas nuevas, la lista de
+  entregables y la medición del uso de IA.
+- **Los seis hitos de la Entrega 3 están terminados** en la rama `entrega-3` de los dos repositorios.
+
+### Incidencias
+- La guía D del manual (el montículo de overhauls) tenía números exactos de una partida automática
+  de la Entrega 2. Ahora una máquina sin pieza no falla, así que sin producción no aparecen
+  recomendaciones. Se reescribió sin números: con motores en producción continua la primera aparece
+  hacia el tick 350, y en manual se llega inyectando fallos severos.
+
+### Verificación
+- `./mvnw test`: 185 pruebas en verde. Frontend: build y lint sin errores.
+- `git blame`: el código fuente de los dos repositorios sale 100 % de commits con `Co-Authored-By`.
+
+### Pendiente
+- Revisión del documento explicativo por el equipo.
+- Video de la Entrega 3.
+- Integrar `entrega-3` en `main` en los dos repositorios, y crear la etiqueta (con permiso).
+- Detalle visual: en el mapa, la etiqueta de un camión se encima a veces con la de la ensambladora.
+- Opcional: un script de la API para la guía D, con números exactos.
+
+---
+
+## Entrega 3, hito 5 — 2026-12-06 — Reglas y calibración (E3-10, F15 y E3-15)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-10: impuesto cada 30 ticks por máquina, y cada fábrica nueva cuesta el doble que la anterior
+  (descontado de su presupuesto inicial). F15: el formulario de crear compañía muestra el costo.
+- E3-15: calibración con `herramientas/Calibracion.java`. Kevin decidió hacerla sin esperar a
+  Cristian. Las mediciones están en la sección 18 de `CLAUDE.md`, "Calibración".
+
+### Decisiones
+- Impuesto 1.000 por máquina; precios 2.500 / 30.000 / 60.000; presupuesto 500.000.
+- El límite de 16 fábricas del mapa ya no se alcanza: el costo creciente frena antes (4 fábricas
+  más con 500.000). La prueba del límite pasó a revisar el mapa directamente.
+
+### Incidencias
+- Con el presupuesto en 500.000, una prueba de reemplazo volvió a quebrar la compañía. Se resolvió
+  dándole caja de sobra a la organización de prueba en modo manual, como a las de overhaul.
+
+### Verificación
+- `./mvnw test`: 185 pruebas en verde. Frontend: build y lint sin errores.
+
+### Pendiente
+- Siguiente: hito 6, el documento explicativo (E3-16) y el cierre de la documentación (E3-17).
+
+---
+
+## Entrega 3, hito 4 — 2026-12-06 — Ensambladora y venta (E3-9, E3-14 y F14)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- `Ensambladora` con una `LineaEnsamble` por compañía: recibe las piezas del camión, arma el
+  producto elegido en una estación y lo vende; la venta entra a la caja de su compañía.
+- `GET /api/ensambladora` y `PUT .../ensamble/producto`.
+- Frontend (F14): la pestaña Ensambladora, con una tarjeta por línea, y los vendidos en el mapa.
+- **La cadena completa funciona:** material → pieza → bodega → camión con Dijkstra → ensambladora
+  → venta → caja. Vuelve a entrar plata.
+
+### Decisiones
+- Cambiar el producto no se deshace: la pila de deshacer es de la fábrica.
+- En un tick se venden a lo sumo dos productos (el que termina y uno de 0 ticks que empieza).
+
+### Verificación
+- `./mvnw test`: 183 pruebas en verde. Frontend: build y lint sin errores. En vivo, la Planta Norte
+  vendió 6 tornillos al detal en 41 ticks, y la Centro esperaba carcasa y placa para el ventilador.
+
+### Pendiente
+- Siguiente: hito 5, el impuesto y el costo creciente de las fábricas (E3-10) y la calibración con
+  Cristian (E3-15).
+
+---
+
+## Entrega 3, hito 3 — 2026-12-06 — El camión (E3-8, E3-13 y F13)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- `Camion`: sale cuando la bodega llega al umbral, con las primeras piezas; va a la ensambladora
+  recalculando la ruta con Dijkstra en cada intersección; descarga, vuelve y se estaciona.
+- `PUT .../camion/umbral`, y los camiones en `GET /api/mapa` y en el estado de la compañía.
+- Frontend (F13): los camiones en el mapa con su ruta punteada, el panel de camiones, el camión
+  estacionado junto a la bodega y el umbral de envío.
+
+### Decisiones
+- El camión lo guarda la `Planta` (es de la compañía) y lo mueve la `Organizacion` (es la dueña
+  del mapa). El grafo ganó `calleEntre(a, b)`, O(grado), para entrar a la primera calle del camino.
+- Al entrar a una calle, el camión toma su costo de ese momento; un evento posterior no lo afecta.
+  En la demostración se vio: un camión siguió por una calle que pasó a costar 11 después de entrar.
+- Hasta el E3-9, las piezas entregadas solo se anotan en la bitácora.
+
+### Verificación
+- `./mvnw test`: 178 pruebas en verde. Frontend: build y lint sin errores, y capturas en vivo.
+
+### Pendiente
+- Siguiente: hito 4, la ensambladora con una línea por compañía (E3-9 y E3-14).
+
+---
+
+## Entrega 3, hito 2 — 2026-12-06 — Material y piezas (E3-4 a E3-7, E3-12 y F12)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- Catálogo de materiales, piezas y productos; almacén con compra; pieza seleccionada que se puede
+  deshacer; el paso 5b, en el que las piezas recorren las máquinas hasta la bodega; sus endpoints.
+- Frontend (F12): selector de pieza, almacenes con compra, cada pieza sobre su máquina y la bodega.
+
+### Decisiones
+- Una máquina sin pieza tiene carga 0 y no falla. Se quitaron el ingreso por carga y la acción de
+  cambiar la carga (comando, endpoint y control del frontend).
+- El presupuesto inicial sube a 1.000.000 (provisional): sin ingreso por tick, el capital tiene que
+  alcanzar hasta las primeras ventas.
+- `ComandoOperador.maquina()` puede ser `null`: cambiar la pieza actúa sobre la fábrica.
+
+### Incidencias
+- Al quitar el ingreso, una prueba de reemplazo se quedó en un **ciclo infinito**: la compañía
+  quebraba y se congelaba, y la máquina nunca volvía a operar. Se resolvió con el presupuesto mayor
+  y dando caja de sobra en las pruebas de overhaul.
+- Se borraron 3 pruebas de la Entrega 2: las dos del ingreso por carga y la del endpoint de la
+  carga (Kevin aprobó dejarlas así). Se adaptaron 10 que dependían de fallos al azar, de la caja
+  inicial o de cambiar la carga.
+
+### Verificación
+- `./mvnw test`: 173 pruebas en verde. Frontend: `npm run build` y `npm run lint` sin errores, y
+  capturas con el backend y el frontend corriendo.
+
+### Pendiente
+- Siguiente: hito 3, el camión con Dijkstra (E3-8 y E3-13).
+
+---
+
+## Entrega 3, hito 1 — 2026-12-06 — La ciudad (E3-2, E3-3 y E3-11)
+**Responsable:** Kevin Toro, con Claude Code.
+
+### Hecho
+- E3-2: `Grafo` propio (lista de adyacencia, peso por calle) con Dijkstra.
+- E3-3: `Mapa` de 5 × 5 con eventos de tráfico, conectado al tick de la organización.
+- E3-11: `GET /api/mapa`, documentado en la sección 4e de `docs/API.md`.
+
+### Decisiones
+- Los pesos del grafo van en un arreglo dinámico y no en un `int[]`, porque al construirlo no se
+  sabe cuántas calles tendrá.
+- El mapa tiene su propio `Random` (semilla `maestra × 1000 − 1`), así que los eventos no alteran
+  la simulación de las compañías: las pruebas de la Entrega 2 siguen pasando sin cambios.
+- `GET /api/mapa` no lista los nodos: se deducen del lado (`f × lado + c`).
+- A pedido de Kevin, pruebas sencillas: 5 del grafo, 4 del mapa y 1 del endpoint.
+
+### Verificación
+- `./mvnw test`: 166 pruebas en verde.
+
+### Pendiente
+- El frontend puede empezar la pestaña del mapa.
+- Siguiente: hito 2, empezando por el E3-4 (catálogo).
+
+---
+
+## Entrega 3, commit E3-1 — 2026-12-06 — Diseño: grafos, piezas y ensambladora, en hitos
+**Responsable:** Kevin Toro, con Claude Code, sobre la propuesta de Cristian Robayo.
+
+### Hecho
+- Secciones 18 (diseño) y 19 (plan de commits) de `CLAUDE.md`, y ajustes en las secciones 1, 10, 12 y 15.
+
+### Decisiones
+- La Entrega 3 debe incluir grafos. Cristian propuso una cadena material → pieza → bodega → camión →
+  ensambladora → producto, con un mapa de la ciudad donde los camiones eligen su ruta con Dijkstra.
+  Se toma una **versión simplificada**, porque lo que evalúa el profesor son las estructuras, y buena
+  parte de la propuesta era mecánica de juego sin estructuras nuevas:
+  - **Se queda:** el grafo con Dijkstra que se recalcula en cada intersección (los eventos cambian
+    los pesos, y eso es lo que justifica recalcular), las piezas con ruta de máquinas, la bodega con
+    tope y umbral, la opción "ninguna", el impuesto y el costo que se duplica por fábrica nueva.
+  - **Se simplifica:** la ensambladora (sin máquinas, técnicos ni fallos), un camión por fábrica en
+    vez de dos, y el mostrador (vende al terminar, sin límite de demanda).
+- La ruta pendiente de una pieza es una **cola** (`ArrayDeque`), no un arreglo al que se le borra el
+  primero: `poll` es O(1) y `remove(0)` es O(n).
+- **Bloqueo mutuo:** la propuesta permitía que dos piezas se esperaran entre sí para siempre. Se
+  resuelve exigiendo que toda ruta siga el orden del enum `TipoMaquina`, así el grafo de espera no
+  tiene ciclos.
+- Decisiones de Kevin (6 de diciembre), entre las opciones que se propusieron:
+  - la ensambladora tiene **una línea por compañía**, y la venta va a la caja de esa compañía;
+  - la pieza y la compra de material **siempre las decide el jugador**; el modo automático solo
+    maneja el mantenimiento;
+  - se **quita el botón de cambiar la carga**: la carga la pone la pieza, y "cambiar la pieza
+    seleccionada" entra a la pila de deshacer.
+- Decisiones propuestas por la IA, que se cierran al revisar este commit: el 60 % de eventos es
+  **por tick** y para **una** calle; el evento suma k al costo base (2 + k); un camión que ya está en
+  una calle no se ve afectado por un evento nuevo; una pieza que llega a una bodega llena se pierde;
+  el impuesto es de 2.000 por máquina cada 30 ticks; la fábrica nueva paga su costo descontándolo de
+  su presupuesto inicial. Los precios y tiempos del catálogo son **provisionales** (los calibra
+  Cristian en el E3-15).
+
+### Pendiente
+- Revisión del diseño por Cristian, en especial los valores provisionales.
+- Kevin pidió dividir el plan en hitos digeribles. Se agrupan en 7 hitos **verticales** (sección 19):
+  cada uno deja un pedazo de la cadena funcionando con su endpoint, para que el frontend lo muestre
+  pronto. Los endpoints se reparten entre los hitos y la numeración llega hasta el E3-17.
+- Se trabaja en la rama `entrega-3`: entre los hitos 2 y 4 el juego no tiene ingresos.
+- Siguiente: hito 1, empezando por el E3-2 (el grafo con Dijkstra).
+
+---
+
 ## Frontend, hito 2 — 2026-11-12 — Overhauls, historial y documentación (F8 a F10)
 **Responsable:** Kevin Toro, con Claude Code. Los commits están en `ProyectoFinalED-frontend`.
 
@@ -888,6 +1094,11 @@ todavía no se han aprobado.
 | 2026-11-10 | 16, «Valores iniciales» | `maximoOverhauls` sube de 2 a 3 | Decisión del equipo al aprobar el commit 11: una máquina recibe hasta tres overhauls antes de que se recomiende reemplazarla | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
 | 2026-11-10 | 17 (orden de los commits) | Pausa de QA con el frontend después del 13b, y adelantar 19 → 19a → 21 antes del 14 | La vista pesa mucho en la nota. El frontend (un juego con cámara fija, en React Three Fiber) debe poder correr todo cuanto antes, y el QA manual detecta problemas que las pruebas no ven | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
 | 2026-11-10 | 16, «Puntaje de fallos» (desempate del ranking) | Las máquinas se identifican con la clave compuesta `(idCompania, indice)`; los dos rankings usan un solo comparador: puntaje, compañía, índice. Antes: compañía y etiqueta | La clave queda hecha de números que nunca cambian y coinciden con la API; ya no depende de que las etiquetas sean únicas, lo que deja libre la opción B (sedes y líneas) | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
+| 2026-12-06 | 1, 10, 16 y 18 (Entrega 3) | Versión simplificada de la propuesta de Cristian: grafo con Dijkstra, piezas con ruta, bodega, camión y ensambladora con una línea por compañía | La Entrega 3 exige grafos; el resto de la propuesta se recorta a lo que se puede explicar | **Aprobada** por Kevin; `CLAUDE.md` ya actualizado |
+| 2026-12-06 | 8 y 16 (cambiar la carga) | Se quita la acción de cambiar la carga; la carga la fija la etapa de la pieza, y la pila deshace el cambio de pieza seleccionada | Con la carga fijada por la pieza, la palanca del jugador perdía sentido | **Aprobada** por Kevin |
+| 2026-12-06 | 16, «Economía» | Se quita el ingreso por producir de cada máquina; la plata entra al vender productos en la ensambladora | La producción ahora son piezas concretas que se venden | **Aprobada** por Kevin; la calibración del 14d se rehace en el E3-15 |
+| 2026-12-06 | 16, «Valores iniciales» (presupuesto) | El presupuesto inicial sube de 300.000 a 1.000.000 | Desde el E3-7 no hay ingreso por tick; sin esto, las pruebas de overhaul y reemplazo quebraban la compañía a mitad de camino | **Implementada**, provisional hasta el E3-15 |
+| 2026-12-06 | 18 (economía de la Entrega 3) | Calibración: impuesto 1.000, precios 2.500 / 30.000 / 60.000 y presupuesto 500.000 | Con los valores provisionales ninguna estrategia ganaba plata, y con 1.000.000 nada corría peligro | **Aprobada** por Kevin; la hizo él, sin esperar a Cristian |
 | 2026-10-18 | 6, campo «color» de `Prioridad` | El color se guarda como entero `0xRRGGBB`, no como `java.awt.Color` | La sección 4 prohíbe que el modelo importe `java.awt`. El modelo define el color y la vista lo convierte | **Implementada**; resuelve una contradicción entre las secciones 4 y 6 |
 
 ---
@@ -920,6 +1131,18 @@ Orden obligatorio de trabajo según la sección 11 de `CLAUDE.md`:
 | E | 19–23, 19a | API de la Entrega 2. Se adelantan **19 → 19a → 21**, antes del 14 | **Terminada** (2026-11-10): 19, 19a y 20–23 |
 | F | 24–25 | Documentación | **Terminada** (2026-11-10) |
 | G | G1–G3 | Opción B: jerarquía con árbol n-ario (opcional, entrega final) | Opcional |
+
+**Entrega 3:** el control se lleva por commits, por hitos, según la sección 19 de `CLAUDE.md` (rama `entrega-3`).
+
+| Hito | Commits | Contenido | Estado |
+|---|---|---|---|
+| 0. Diseño | E3-1 | Diseño de la Entrega 3 y división en hitos | **Terminado** (2026-12-06) |
+| 1. La ciudad | E3-2, E3-3, E3-11 | `Grafo` con Dijkstra, mapa con eventos y su endpoint | **Terminado** (2026-12-06), con la pestaña del mapa en el frontend (F11) |
+| 2. Material y piezas | E3-4 a E3-7, E3-12 | Catálogo, almacén, pieza seleccionada, recorrido y bodega, y sus endpoints | **Terminado** (2026-12-06), con el frontend (F12) |
+| 3. El camión | E3-8, E3-13 | Camión con Dijkstra y sus endpoints | **Terminado** (2026-12-06), con el frontend (F13) |
+| 4. Ensambladora y venta | E3-9, E3-14 | Ensambladora con una línea por compañía y sus endpoints | **Terminado** (2026-12-06), con el frontend (F14) |
+| 5. Reglas y calibración | E3-10, E3-15 | Impuesto, costo creciente y calibración | **Terminado** (2026-12-06), con el frontend (F15) |
+| 6. Documentación | E3-16, E3-17 | Documento explicativo y cierre | **Terminado** (2026-12-06) |
 
 **Después de la etapa F:**
 

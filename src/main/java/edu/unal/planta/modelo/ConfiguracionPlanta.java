@@ -109,18 +109,15 @@ public final class ConfiguracionPlanta {
     // de 350 fallos y las máquinas un 15 % del tiempo en alarma (5 semillas × 3 compañías).
     // ---------------------------------------------------------------------------------
 
-    /** Dinero con que arranca cada compañía: unos 100 ticks de ingreso de la planta. */
-    public static final long PRESUPUESTO_INICIAL = 300_000L;
-
-    /** Lo que produce una máquina en un tick a carga 100; a otra carga, en proporción. */
-    public static final long INGRESO_POR_TICK = 1_000L;
-
     /**
-     * Porcentaje de su producción que da una máquina en alarma (commit 14c). Con el fallo en curso
-     * trabaja degradada: sin este castigo, un fallo casi solo costaba mano de obra, y en una partida
-     * automática las máquinas pasan cerca del 40 % del tiempo esperando técnico en alarma.
+     * Dinero con que arranca cada compañía (calibrado en el E3-15). Sin ingreso por tick, es lo que
+     * hay hasta las primeras ventas: una compañía que no hace nada termina la partida casi en 0.
      */
-    public static final int PRODUCCION_EN_ALARMA = 50;
+    public static final long PRESUPUESTO_INICIAL = 500_000L;
+
+    // Desde el E3-7 (Entrega 3) ya no hay ingreso por producir: la plata entra al vender productos
+    // en la ensambladora. Una máquina en alarma sigue trabajando a media capacidad (commit 14c),
+    // pero ahora eso significa que su pieza avanza solo en los ticks pares.
 
     /**
      * Lo que cuesta un técnico por cada tick que pasa trabajando. Era 1.500 con 2 técnicos; con 4
@@ -138,6 +135,62 @@ public final class ConfiguracionPlanta {
     /** Nombres de las compañías con que arranca la organización; el id de cada una es su posición. */
     public static final List<String> NOMBRES_COMPANIAS =
             List.of("Planta Norte", "Planta Centro", "Planta Sur");
+
+    // ---------------------------------------------------------------------------------
+    // Mapa de la ciudad (Entrega 3, sección 18). Valores PROVISIONALES.
+    // ---------------------------------------------------------------------------------
+
+    /** Intersecciones por lado de la cuadrícula: 5 × 5 = 25 nodos y 40 calles. */
+    public static final int LADO_MAPA = 5;
+
+    /** Ticks que tarda un camión en recorrer una calle sin evento. */
+    public static final int COSTO_CALLE = 2;
+
+    /** Probabilidad de que en un tick aparezca un evento de tráfico en alguna calle. */
+    public static final double PROBABILIDAD_EVENTO = 0.6;
+
+    /** Costo extra máximo de un evento: suma entre 1 y este valor al costo de la calle. */
+    public static final int EXTRA_MAXIMO_EVENTO = 10;
+
+    /** Duración máxima de un evento, en ticks: dura entre 1 y este valor. */
+    public static final int DURACION_MAXIMA_EVENTO = 10;
+
+    // ---------------------------------------------------------------------------------
+    // Almacén de materiales (Entrega 3, sección 18). Valores PROVISIONALES.
+    // ---------------------------------------------------------------------------------
+
+    /** Cada cuántos ticks paga impuesto cada fábrica. */
+    public static final int PERIODO_IMPUESTO = 30;
+
+    /** Impuesto por cada máquina del inventario, cada {@link #PERIODO_IMPUESTO} ticks (E3-15: antes 2.000). */
+    public static final long IMPUESTO_POR_MAQUINA = 1_000L;
+
+    /**
+     * Lo que cuesta la primera fábrica que se crea; cada una cuesta el doble que la anterior. Se
+     * descuenta del presupuesto inicial de la fábrica nueva.
+     */
+    public static final long COSTO_PRIMERA_FABRICA = 50_000L;
+
+    /** Piezas que caben en el camión de una fábrica: el umbral de envío va de 0 a este valor. */
+    public static final int CAPACIDAD_CAMION = 10;
+
+    /** Umbral de envío con que arranca el camión: sale cuando la bodega tiene al menos estas piezas. */
+    public static final int UMBRAL_CAMION_INICIAL = 5;
+
+    /** Unidades máximas de cada material en el almacén de una fábrica. */
+    public static final int TOPE_MATERIAL = 50;
+
+    /** Unidades de cada material con que arranca una fábrica. */
+    public static final int MATERIAL_INICIAL = 20;
+
+    /** Piezas terminadas que caben en la bodega de una fábrica. Si llega otra, se pierde. */
+    public static final int TOPE_BODEGA = 60;
+
+    /**
+     * Carga con que arranca toda máquina (Entrega 3): 0, porque arranca sin pieza. La carga la pone
+     * cada etapa de la pieza que entra, y vuelve a 0 cuando la pieza sale.
+     */
+    public static final int CARGA_SIN_PIEZA = 0;
 
     /** Nombres de los técnicos del fabricante, compartidos por todas las compañías. */
     private static final List<String> NOMBRES_TECNICOS_EXTERNOS = List.of("Fabricante 1", "Fabricante 2");
@@ -239,7 +292,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.5, 0.4, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     60,     // intervalo preventivo en ticks
                     0.09,   // tasa base de fallo: es la máquina más crítica, falla más (× 1,5 en el 14d)
-                    80,     // carga inicial
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case TORNO -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -248,7 +301,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 1.8, 0.3, 2.8, 4.5, 7.1, TipoFallo.MECANICO)),
                     80,
                     0.06,
-                    70,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case ROBOT -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -257,7 +310,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 1.4, 0.25, 2.8, 4.5, 7.1, TipoFallo.MECANICO)),
                     100,
                     0.045,
-                    60,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case COMPRESOR -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -266,7 +319,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.0, 0.3, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     70,
                     0.075,
-                    75,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case HORNO -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -275,7 +328,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Consumo de gas", "m³/h", 42.0, 2.0, 52.0, 58.0, 68.0, TipoFallo.ELECTRICO)),
                     90,
                     0.0525,
-                    65,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
             case BOMBA -> new Maquina(idCompania, indice, etiqueta, tipo,
                     List.of(
@@ -284,7 +337,7 @@ public final class ConfiguracionPlanta {
                             new Sensor("Vibración", "mm/s", 2.2, 0.35, 4.5, 7.1, 11.0, TipoFallo.MECANICO)),
                     55,
                     0.0825,
-                    85,
+                    CARGA_SIN_PIEZA,
                     CAPACIDAD_LECTURAS);
         };
     }

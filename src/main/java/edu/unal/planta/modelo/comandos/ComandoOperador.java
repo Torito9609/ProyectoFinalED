@@ -59,7 +59,8 @@ public interface ComandoOperador {
      * reemplazada: el comando guarda el objeto viejo, y revertirlo no tendría efecto sobre la
      * máquina nueva.</p>
      *
-     * @return la máquina del comando
+     * @return la máquina del comando, o {@code null} si el comando no actúa sobre una máquina (como
+     *         {@link CambiarPiezaSeleccionada}, que actúa sobre la fábrica)
      */
     Maquina maquina();
 }

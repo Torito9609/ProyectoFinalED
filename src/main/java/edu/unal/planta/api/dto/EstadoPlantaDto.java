@@ -1,5 +1,6 @@
 package edu.unal.planta.api.dto;
 
+import edu.unal.planta.modelo.Material;
 import edu.unal.planta.modelo.Planta;
 import edu.unal.planta.modelo.Tecnico;
 import edu.unal.planta.modelo.TipoFallo;
@@ -35,6 +36,11 @@ import java.util.Map;
  * @param colaPrioridad  la cola con prioridad de órdenes
  * @param pilaDeshacer   descripciones de la pila de deshacer, de la cima hacia abajo
  * @param bitacora       líneas de la bitácora, de la más antigua a la más reciente
+ * @param piezaSeleccionada código de la pieza que fabrica (Entrega 3), o {@code null} si ninguna
+ * @param almacen        unidades de cada material, en el orden del catálogo
+ * @param piezasEnProceso piezas dentro de la fábrica, en orden de entrada
+ * @param bodega         la cola FIFO de piezas terminadas, de la más antigua a la más reciente
+ * @param camion         el camión de la fábrica
  * @author Cristian Robayo
  * @author Kevin Toro
  */
@@ -55,7 +61,12 @@ public record EstadoPlantaDto(
         Map<String, List<String>> tecnicosLibres,
         ColaPrioridadDto colaPrioridad,
         List<String> pilaDeshacer,
-        List<String> bitacora) {
+        List<String> bitacora,
+        String piezaSeleccionada,
+        Map<String, Integer> almacen,
+        List<PiezaEnProcesoDto> piezasEnProceso,
+        List<String> bodega,
+        CamionDto camion) {
 
     /**
      * Copia el estado completo de una planta.
@@ -91,7 +102,21 @@ public record EstadoPlantaDto(
                 colasDeTecnicos(planta),
                 ColaPrioridadDto.desde(planta.ordenes()),
                 List.copyOf(planta.accionesDeshacibles()),
-                List.copyOf(planta.bitacora()));
+                List.copyOf(planta.bitacora()),
+                planta.piezaSeleccionada() == null ? null : planta.piezaSeleccionada().name(),
+                almacen(planta),
+                planta.piezasEnProceso().stream().map(PiezaEnProcesoDto::desde).toList(),
+                planta.bodega().stream().map(Enum::name).toList(),
+                CamionDto.desde(planta.idCompania(), planta.camion()));
+    }
+
+    /** Copia el almacén, en el orden del enumerado de materiales. */
+    private static Map<String, Integer> almacen(Planta planta) {
+        Map<String, Integer> copia = new LinkedHashMap<>();
+        for (Material material : Material.values()) {
+            copia.put(material.name(), planta.existencias(material));
+        }
+        return Collections.unmodifiableMap(copia);
     }
 
     /** Copia las dos colas de técnicos libres, en el orden del enumerado. */

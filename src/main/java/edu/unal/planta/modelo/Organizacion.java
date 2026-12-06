@@ -99,6 +99,15 @@ public final class Organizacion {
     /** Árbol de segmentos: costo de toda la organización en cada tick. */
     private ArbolSegmentos historialCostos;
 
+    /** Mapa de la ciudad (Entrega 3): grafo de calles con eventos de tráfico. */
+    private Mapa mapa;
+
+    /** La ensambladora (Entrega 3), con una línea por compañía. */
+    private final Ensambladora ensambladora;
+
+    /** Cuántas fábricas se han creado después de las iniciales: cada una cuesta el doble. */
+    private int fabricasNuevas;
+
     /**
      * Crea la organización con las compañías de la configuración, listas para el primer tick.
      *
@@ -120,8 +129,10 @@ public final class Organizacion {
         this.siguienteSecuencia = 1;
         this.historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         this.historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
+        this.mapa = new Mapa(semillaMapa(semillaMaestra));
+        this.ensambladora = new Ensambladora();
         for (String nombre : ConfiguracionPlanta.NOMBRES_COMPANIAS) {
-            crearCompania(nombre);
+            agregarCompania(nombre, ConfiguracionPlanta.PRESUPUESTO_INICIAL);
         }
     }
 
@@ -148,12 +159,43 @@ public final class Organizacion {
      * <p>Complejidad: O(log c) por el conjunto de nombres, más crear la planta, que inserta sus
      * máquinas en el ranking global: O(m log N), con m sus máquinas y N el total.</p>
      *
+     * <p><strong>Costo (Entrega 3).</strong> Cada fábrica nueva cuesta el doble que la anterior
+     * ({@link #costoNuevaFabrica()}), para que el jugador no ahogue el juego en fábricas. Como la
+     * organización no tiene caja, el costo se descuenta del presupuesto inicial de la fábrica nueva;
+     * si el costo alcanza al presupuesto, ya no se puede crear.</p>
+     *
      * @param nombre nombre visible; se guarda sin espacios a los lados
      * @return la compañía creada
      * @throws IllegalArgumentException si el nombre está vacío o ya existe
+     * @throws IllegalStateException    si ya no queda lugar en el mapa o el costo alcanza al
+     *                                  presupuesto
      * @throws NullPointerException     si el nombre es nulo
      */
     public Planta crearCompania(String nombre) {
+        long costo = costoNuevaFabrica();
+        validarNombreYLugar(nombre);
+        if (costo >= ConfiguracionPlanta.PRESUPUESTO_INICIAL) {
+            throw new IllegalStateException("Una fábrica más cuesta " + costo
+                    + ": no alcanza el presupuesto inicial de " + ConfiguracionPlanta.PRESUPUESTO_INICIAL);
+        }
+        Planta compania = agregarCompania(nombre, ConfiguracionPlanta.PRESUPUESTO_INICIAL - costo);
+        fabricasNuevas++;
+        compania.registrar("Fábrica creada por " + costo);
+        return compania;
+    }
+
+    /**
+     * Lo que cuesta la próxima fábrica: {@link ConfiguracionPlanta#COSTO_PRIMERA_FABRICA} la primera
+     * que se crea, y el doble cada vez.
+     *
+     * @return el costo de la próxima fábrica
+     */
+    public long costoNuevaFabrica() {
+        return ConfiguracionPlanta.COSTO_PRIMERA_FABRICA << fabricasNuevas;
+    }
+
+    /** Revisa que el nombre no esté vacío ni repetido y que quede lugar en el mapa. */
+    private void validarNombreYLugar(String nombre) {
         String clave = claveNombre(nombre);
         if (clave.isEmpty()) {
             throw new IllegalArgumentException("El nombre de la compañía no puede estar vacío");
@@ -161,11 +203,21 @@ public final class Organizacion {
         if (nombres.contains(clave)) {
             throw new IllegalArgumentException("Ya existe una compañía llamada " + nombre.strip());
         }
+        if (companias.size() >= mapa.maximoFabricas()) {
+            throw new IllegalStateException("No queda lugar en el mapa: caben "
+                    + mapa.maximoFabricas() + " fábricas");
+        }
+    }
+
+    /** Crea la compañía al final de la lista, con el presupuesto dado. El nombre ya está validado. */
+    private Planta agregarCompania(String nombre, long presupuesto) {
+        String clave = claveNombre(nombre);
         int id = companias.size();
         Planta compania = new Planta(id, nombre.strip(), semillaCompania(semillaMaestra, id),
-                rankingGlobal, tick);
+                rankingGlobal, tick, presupuesto);
         compania.cambiarModo(modo);
         companias.add(compania);
+        ensambladora.agregarLinea();
         nombres.add(clave);
         return compania;
     }
@@ -191,12 +243,24 @@ public final class Organizacion {
     }
 
     /**
+     * Deriva la semilla del mapa: {@code maestra × 1000 − 1}, que no coincide con la de ninguna
+     * compañía.
+     *
+     * @param semillaMaestra semilla de la organización
+     * @return semilla de los eventos de tráfico
+     */
+    public static long semillaMapa(long semillaMaestra) {
+        return semillaMaestra * FACTOR_SEMILLA - 1;
+    }
+
+    /**
      * Avanza un tick en toda la organización: ejecuta {@link Planta#tick()} en cada compañía, en el
      * orden de sus ids, e incrementa el tick de la organización.
      *
      * <p>Los fallos que clasifique cada planta actualizan su ranking y el global. Después avanzan
      * los overhauls en curso y, en modo automático, se asignan los siguientes con la regla de la
-     * cima. Al final se registra el tick en los árboles de segmentos. Si la partida ya terminó, no
+     * cima. Luego avanza el mapa (vencen y aparecen eventos de tráfico) y al final se registra el
+     * tick en los árboles de segmentos. Si la partida ya terminó, no
      * hace nada.</p>
      */
     public void tick() {
@@ -213,8 +277,96 @@ public final class Organizacion {
                 // máquina de la cima no está libre.
             }
         }
+        mapa.tick();
+        moverCamiones();
+        ensamblar();
         registrarHistorial();
         tick++;
+    }
+
+    /**
+     * Paso de los camiones (Entrega 3), en el orden de las compañías. Un camión en su fábrica sale si
+     * la bodega llegó al umbral, con las primeras piezas (la bodega es FIFO). Después se mueve con
+     * Dijkstra. Al llegar a la ensambladora descarga y emprende el regreso en el mismo tick; al
+     * volver, queda estacionado. El camión de una compañía en quiebra no se mueve.
+     *
+     * <p>Las piezas entregadas van al inventario de la línea de su compañía en la ensambladora.</p>
+     *
+     * <p>Complejidad: O(c · (V + E) log V) en el peor caso, si todos los camiones llegan a una
+     * intersección en el mismo tick.</p>
+     */
+    private void moverCamiones() {
+        for (int id = 0; id < companias.size(); id++) {
+            Planta planta = companias.get(id);
+            if (planta.enQuiebra()) {
+                continue;
+            }
+            Camion camion = planta.camion();
+            int nodoFabrica = mapa.nodoFabrica(id);
+            if (camion.debeSalir(planta.piezasEnBodega())) {
+                camion.salir(planta.sacarDeBodega(camion.umbral()), nodoFabrica, mapa.nodoEnsambladora());
+                planta.registrar("El camión sale con " + camion.carga().size() + " piezas");
+            }
+            if (!camion.mover(mapa)) {
+                continue;
+            }
+            if (camion.estado() == EstadoCamion.DE_IDA) {
+                List<TipoPieza> entregadas = camion.descargar(nodoFabrica);
+                ensambladora.linea(id).recibir(entregadas);
+                planta.registrar("El camión entregó " + entregadas.size() + " piezas en la ensambladora");
+                camion.mover(mapa);
+            } else {
+                camion.estacionar();
+                planta.registrar("El camión volvió a la fábrica");
+            }
+        }
+    }
+
+    /**
+     * Paso de la ensambladora (Entrega 3): cada línea avanza, en el orden de las compañías, y lo que
+     * vende entra a la caja de su compañía. La línea de una compañía en quiebra no trabaja.
+     *
+     * <p>Complejidad: O(c), con c las compañías (la receta de un producto es de tamaño fijo).</p>
+     */
+    private void ensamblar() {
+        for (int id = 0; id < companias.size(); id++) {
+            Planta planta = companias.get(id);
+            if (planta.enQuiebra()) {
+                continue;
+            }
+            for (TipoProducto vendido : ensambladora.linea(id).tick()) {
+                planta.ingresar(vendido.precio());
+                planta.registrar("Venta en la ensambladora: " + vendido.descripcion() + " por "
+                        + vendido.precio());
+            }
+        }
+    }
+
+    /**
+     * Cambia el producto que arma la línea de una compañía en la ensambladora. No se deshace: la pila
+     * de deshacer es de la fábrica.
+     *
+     * @param idCompania id de la compañía
+     * @param producto   producto nuevo, o {@code null} para no armar ninguno
+     * @throws IllegalStateException si la compañía está en quiebra
+     */
+    public void cambiarProducto(int idCompania, TipoProducto producto) {
+        Planta planta = companias.get(idCompania);
+        if (planta.enQuiebra()) {
+            throw new IllegalStateException(planta.nombre() + " está en quiebra: no acepta acciones");
+        }
+        ensambladora.linea(idCompania).cambiarProducto(producto);
+        planta.registrar("Ensambladora: arma "
+                + (producto == null ? "ningún producto" : producto.descripcion()));
+    }
+
+    /**
+     * Devuelve la ensambladora.
+     *
+     * @return la ensambladora
+     */
+    public Ensambladora ensambladora() {
+        return ensambladora;
     }
 
     /**
@@ -339,7 +491,20 @@ public final class Organizacion {
         siguienteSecuencia = 1;
         historialFallos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
         historialCostos = new ArbolSegmentos(ConfiguracionPlanta.DURACION_PARTIDA);
+        mapa = new Mapa(semillaMapa(semillaMaestra));
+        ensambladora.reiniciar();
         tick = 0;
+    }
+
+    /**
+     * Devuelve el mapa de la ciudad.
+     *
+     * <p>Complejidad: O(1).</p>
+     *
+     * @return el mapa
+     */
+    public Mapa mapa() {
+        return mapa;
     }
 
     /**

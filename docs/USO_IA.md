@@ -495,6 +495,189 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `src/hud/` (paneles, dashboard, ranking, overhauls, gráfica del historial, resumen de la partida) | IA | Igual que la escena |
 | `README.md`, `CLAUDE.md` del frontend | IA | Redactados sobre las decisiones del equipo |
 
+### Entrega 3 — Commit E3-1: diseño (6 de diciembre)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `CLAUDE.md` (secciones 1, 10, 12, 15, 18 y 19) | Mixto | **Propuesta de Cristian:** materiales, piezas con ruta de máquinas, bodega, camiones, mapa con eventos y Dijkstra, ensambladora, impuesto y costo creciente. **Decisiones de Kevin:** versión simplificada, una línea por compañía, el jugador decide la pieza y las compras, y se quita la carga. La IA propuso las estructuras, las alternativas descartadas, la regla contra el bloqueo mutuo, el catálogo provisional y la división en hitos verticales (pedida por Kevin), y redactó el texto |
+| `docs/BITACORA_DESARROLLO.md` | IA | Entrada del E3-1, desviaciones y control de etapas |
+
+### Entrega 3 — Commit E3-2: grafo ponderado con Dijkstra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `estructuras/Grafo.java` | IA | Lista de adyacencia, peso por calle y Dijkstra con descarte perezoso, según la sección 18 |
+| `estructuras/GrafoTest.java` | IA | Los cinco casos de la sección 19 |
+| `estructuras/package-info.java` | IA | Se agrega el grafo a la lista de estructuras propias |
+
+### Entrega 3 — Commit E3-3: mapa de la ciudad con eventos de tráfico
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Mapa.java` y `modelo/EventoVial.java` | IA | Cuadrícula de 5 × 5 sobre `Grafo`, eventos de tráfico y ubicación de fábricas y ensambladora, según la sección 18 |
+| `modelo/Organizacion.java` | IA | El mapa con su semilla derivada, su paso en el tick, el reinicio y el límite de fábricas |
+| `modelo/ConfiguracionPlanta.java` | IA | Constantes del mapa (provisionales) |
+| `modelo/MapaTest.java` | IA | Los tres casos de la sección 19 y el límite de fábricas |
+
+### Entrega 3 — Commit E3-11: endpoint del mapa
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorMapa.java` y `api/dto/MapaDto.java`, `CalleDto.java`, `FabricaMapaDto.java` | IA | `GET /api/mapa`, con la foto armada dentro del método sincronizado del servicio |
+| `servicio/ServicioSimulacion.java` | IA | Método `mapa()` |
+| `api/ControladorMapaTest.java` | IA | Una prueba MockMvc |
+| `docs/API.md` | IA | Sección 4e |
+
+### Entrega 3 — Frontend F11: pestaña del mapa (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `escena/Ciudad.tsx`, `escena/VistaMapa.tsx`, `hud/PanelMapa.tsx`, `estado/useMapa.ts` | IA | La ciudad en 3D con las calles del grafo, los eventos y su panel de cifras |
+| `api/tipos.ts`, `api/cliente.ts`, `colores.ts`, `App.tsx`, `hud/Hud.tsx`, CSS | IA | Tipos y cliente de `GET /api/mapa`, colores de los eventos y la pestaña "Mapa" |
+
+### Entrega 3 — Commit E3-4: catálogo de materiales, piezas y productos
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Material.java`, `Etapa.java`, `TipoPieza.java`, `TipoProducto.java` | IA | El catálogo provisional de la sección 18, con `EnumMap` para recetas y materiales |
+| `modelo/CatalogoTest.java` | IA | La regla contra el bloqueo mutuo |
+
+### Entrega 3 — Commit E3-5: almacén de materiales y compra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Planta.java` | IA | El almacén (`EnumMap`), su llenado inicial al crear y al reiniciar, `comprarMaterial` y `existencias` |
+| `modelo/ConfiguracionPlanta.java` | IA | Tope y cantidad inicial de material (provisionales) |
+| `modelo/AlmacenTest.java` | IA | La compra y el tope |
+
+### Entrega 3 — Commit E3-6: pieza seleccionada que se puede deshacer
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/comandos/CambiarPiezaSeleccionada.java` | IA | Comando deshacible sobre la fábrica |
+| `modelo/comandos/ComandoOperador.java`, `modelo/Planta.java` | IA | `maquina()` puede ser `null`; la pieza seleccionada en la planta |
+| `modelo/PiezaSeleccionadaTest.java` | IA | Cambiar dos veces y deshacer dos veces |
+
+### Entrega 3 — Commit E3-7: las piezas recorren las máquinas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/PiezaEnProceso.java` | IA | Las etapas pendientes en una cola FIFO (`ArrayDeque`) |
+| `modelo/Planta.java` | IA | Paso 5b (avanzar, pasar y lanzar), la bodega con tope, el fin del ingreso por carga y `ingresar` del paquete |
+| `modelo/Maquina.java` | IA | La marca `ocupada`, `disponible()`, `ocupar` y `liberar`; una máquina ocupada no está libre para overhaul ni reemplazo |
+| `modelo/ConfiguracionPlanta.java` | IA | Carga inicial 0, tope de la bodega y presupuesto de 1.000.000; se quitan el ingreso por tick y la producción en alarma |
+| `modelo/ProduccionTest.java` | IA | Ruta completa, espera de la máquina siguiente y máquina sin pieza que no falla |
+| Pruebas de la Entrega 2 | IA | Se borraron 2 pruebas del ingreso por carga; 7 que esperaban fallos al azar ahora cargan las máquinas o inyectan un fallo |
+
+### Entrega 3 — Commit E3-12: endpoints del catálogo, la pieza y los materiales
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorFabrica.java`, `api/dto/CatalogoDto.java`, `PiezaEnProcesoDto.java`, `PiezaSeleccionDto.java`, `CompraMaterialDto.java` | IA | `GET /api/catalogo`, `PUT .../pieza` y `POST .../materiales` |
+| `api/dto/EstadoPlantaDto.java`, `MaquinaDto.java` | IA | Pieza seleccionada, almacén, piezas en proceso, bodega y `ocupada` |
+| `servicio/ServicioSimulacion.java`, `api/ControladorOperador.java` | IA | Métodos nuevos; se quitan `cambiarCarga` y `PUT .../carga` |
+| `modelo/comandos/CambiarCargaMaquina.java`, `api/dto/CargaDto.java` | — | Borrados |
+| `api/ControladorFabricaTest.java` y pruebas ajustadas | IA | Tres pruebas nuevas; se borra la del endpoint de la carga y se adaptan dos que la usaban |
+| `docs/API.md` | IA | Sección 4f y aviso del cambio incompatible |
+
+### Entrega 3 — Frontend F12: piezas, almacenes y bodega (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/SelectorPieza.tsx`, `hud/PanelAlmacen.tsx`, `hud/PanelBodega.tsx`, `estado/useCatalogo.ts` | IA | Selector de pieza con receta y ruta, compra de material y bodega en orden FIFO |
+| `escena/Almacenes.tsx`, `escena/Bodega.tsx`, `escena/PiezaModelo.tsx` | IA | Los objetos del diorama |
+| `api/tipos.ts`, `api/cliente.ts`, `estado/usePlanta.ts`, `App.tsx`, `escena/Escena.tsx`, `hud/Hud.tsx`, `hud/PanelMaquina.tsx`, `reglas.ts`, `colores.ts`, CSS | IA | Tipos y cliente de la Entrega 3; se quita el control de carga |
+
+### Entrega 3 — Commit E3-8: camión que viaja con Dijkstra
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Camion.java`, `modelo/EstadoCamion.java` | IA | Salir, moverse recalculando en cada nodo, descargar y volver |
+| `modelo/Planta.java`, `modelo/Organizacion.java` | IA | El camión de cada fábrica, sacar de la bodega, el umbral y el paso de los camiones en el tick |
+| `estructuras/Grafo.java`, `modelo/Mapa.java` | IA | `calleEntre(a, b)` |
+| `modelo/ConfiguracionPlanta.java` | IA | Capacidad del camión y umbral inicial |
+| `modelo/CamionTest.java` | IA | Viaje completo, no recalcula dentro de una calle, sale al llegar al umbral y umbral 0 |
+
+### Entrega 3 — Commit E3-13: endpoints del camión
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/dto/CamionDto.java`, `api/dto/UmbralDto.java` | IA | El camión en el mapa y en el estado de la compañía |
+| `api/ControladorFabrica.java`, `servicio/ServicioSimulacion.java`, `api/dto/MapaDto.java`, `api/dto/EstadoPlantaDto.java` | IA | `PUT .../camion/umbral` y los camiones en `GET /api/mapa` |
+| Pruebas MockMvc | IA | Umbral válido y fuera de rango; los camiones en el mapa |
+| `docs/API.md` | IA | Camiones en la sección 4e y umbral en la 4f |
+
+### Entrega 3 — Frontend F13: camiones con su ruta de Dijkstra (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `escena/Ciudad.tsx`, `hud/PanelMapa.tsx` | IA | Cada camión en la calle según lo recorrido, con su ruta punteada, y el panel de camiones |
+| `escena/Camion.tsx` | IA | Color, giro y escala opcionales, para reusar el modelo del camión del fabricante |
+| `escena/Escena.tsx`, `hud/PanelBodega.tsx`, `App.tsx`, `api/*`, `estado/usePlanta.ts`, `colores.ts` | IA | Camión estacionado junto a la bodega y umbral de envío |
+
+### Entrega 3 — Commit E3-9: ensambladora con una línea por compañía
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Ensambladora.java`, `modelo/LineaEnsamble.java` | IA | Inventario de piezas y ventas en `EnumMap`; una estación por línea |
+| `modelo/Organizacion.java` | IA | El camión descarga en la línea de su compañía; el paso de ensamblar; la venta entra a la caja; cambiar el producto |
+| `modelo/EnsambladoraTest.java` | IA | Arma y vende, venta directa de 0 ticks y la venta en la caja de su compañía |
+
+### Entrega 3 — Commit E3-14: endpoints de la ensambladora
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorEnsambladora.java`, `api/dto/EnsambladoraDto.java`, `LineaEnsambleDto.java`, `ProductoSeleccionDto.java` | IA | `GET /api/ensambladora` y `PUT .../ensamble/producto` |
+| `servicio/ServicioSimulacion.java` | IA | Métodos `ensambladora()` y `cambiarProducto` |
+| `api/ControladorEnsambladoraTest.java` | IA | La foto inicial y cambiar el producto (400 y 404) |
+| `docs/API.md` | IA | Sección 4g |
+
+### Entrega 3 — Frontend F14: pestaña de la ensambladora (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/VistaEnsambladora.tsx`, `estado/useEnsambladora.ts` | IA | Una tarjeta por línea: producto, estación con barra de avance, piezas recibidas y vendidos |
+| `api/tipos.ts`, `api/cliente.ts`, `hud/Hud.tsx`, `App.tsx`, `escena/VistaMapa.tsx`, `escena/Ciudad.tsx`, CSS | IA | Tipos y cliente de la ensambladora, la pestaña y los vendidos en el mapa |
+
+### Entrega 3 — Commit E3-10: impuesto y costo creciente de las fábricas nuevas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `modelo/Planta.java` | IA | El impuesto en el paso 7b y el presupuesto inicial como parámetro |
+| `modelo/Organizacion.java` | IA | El costo que se duplica, descontado del presupuesto de la fábrica nueva |
+| `modelo/ConfiguracionPlanta.java` | IA | Periodo e importe del impuesto y costo de la primera fábrica (provisionales) |
+| `api/dto/EstadoSimulacionDto.java`, `servicio/ServicioSimulacion.java` | IA | `costoNuevaFabrica` y `puedeCrearFabrica` |
+| `modelo/ImpuestoYFabricasTest.java`, `MapaTest.java`, `ControladorCreacionTest.java` | IA | Pruebas nuevas; la del límite del mapa se adaptó (el costo frena antes) |
+| `docs/API.md` | IA | El costo y el impuesto |
+
+### Entrega 3 — Frontend F15: costo de la fábrica nueva (repositorio `ProyectoFinalED-frontend`)
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `hud/FormulariosCreacion.tsx`, `hud/Dashboard.tsx`, `App.tsx`, `api/tipos.ts` | IA | El costo de la próxima fábrica en el formulario, que se deshabilita cuando ya no alcanza |
+
+### Entrega 3 — Commit E3-15: calibración midiendo partidas
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `herramientas/Calibracion.java` | IA | Juega partidas con estrategias fijas y mide caja, ventas, fallos y quiebras. Kevin pidió hacer la calibración con él, sin esperar a Cristian |
+| `modelo/ConfiguracionPlanta.java`, `modelo/TipoProducto.java` | IA | Impuesto 1.000, precios 2.500 / 30.000 / 60.000 y presupuesto 500.000, elegidos con las mediciones |
+| `modelo/OrganizacionTest.java`, `modelo/ImpuestoYFabricasTest.java` | IA | Caja de sobra para la organización en manual; el impuesto con su constante |
+| `CLAUDE.md` (sección 18), `docs/API.md` | IA | Tabla de la calibración y valores nuevos |
+
+### Entrega 3 — Commit E3-16: documento explicativo
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `docs/DOCUMENTO_EXPLICATIVO.md` (tercera parte, secciones 20 a 28) | IA | Redactada sobre el diseño de la sección 18 de `CLAUDE.md` y el código real; **pendiente de revisión del equipo** |
+
+### Entrega 3 — Commit E3-17: cierre de la documentación
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `README.md` (backend y frontend), `docs/MANUAL_USUARIO.md`, `CLAUDE.md` (secciones 12 y estado), `docs/BITACORA_DESARROLLO.md` | IA | Las vistas y estructuras de la Entrega 3; el manual con las secciones 8 a 10, la guía G y la guía D reescrita |
+| `docs/img/web/mapa-camiones.png`, `fabrica-produccion.png`, `ensambladora.png` | IA | Capturas tomadas con el backend y el frontend corriendo |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |
@@ -526,3 +709,19 @@ el problema y su dominio, la elección y justificación de cada estructura, las 
 simulación, los valores de las máquinas y los sensores (Cristian), el diseño del juego de gestión
 (Kevin), la aprobación o el rechazo de cada propuesta antes de implementarla y la revisión de cada
 commit. Todo eso está registrado, con fecha, en `CLAUDE.md` y en `docs/BITACORA_DESARROLLO.md`.
+
+**Medición al cerrar la Entrega 3 (6 de diciembre de 2026)**, con el mismo método (`git blame` sobre la
+rama `entrega-3` de cada repositorio):
+
+| Código | Líneas | De commits con `Co-Authored-By` |
+|---|---|---|
+| Backend, `src/main/java` | 10.732 | 10.732 (100 %) |
+| Backend, `src/test/java` | 3.905 | 3.905 (100 %) |
+| Frontend, `src` | 5.472 | 5.472 (100 %) |
+
+En el backend, 92 de los 101 commits llevan la línea `Co-Authored-By`; los otros son los mismos de la
+Entrega 2 (merges, ediciones del README desde GitHub y el diseño inicial). **El código fuente sigue
+siendo 100 % generado con IA.** En la Entrega 3, el equipo aportó la propuesta de la cadena de
+producción (Cristian), la decisión de simplificarla, las tres decisiones de diseño (una línea por
+compañía, el jugador decide la producción, quitar la carga), la división en hitos, la revisión de cada
+commit y la decisión de calibrar con el script (Kevin).

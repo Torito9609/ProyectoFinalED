@@ -1,6 +1,6 @@
 # Manual de usuario
 
-**Simulador de Monitoreo y Mantenimiento de Planta** — versión web (Entrega 2)
+**Simulador de Monitoreo y Mantenimiento de Planta** — versión web (Entregas 2 y 3)
 Proyecto del curso Estructuras de Datos — Universidad Nacional de Colombia.
 Equipo: Cristian Robayo y Kevin Toro.
 
@@ -22,9 +22,12 @@ seguirlo. La explicación técnica de por qué se usó cada estructura de datos 
 5. [Panel de la máquina y acciones del operador](#5-panel-de-la-máquina-y-acciones-del-operador)
 6. [Modo manual: el juego de gestión](#6-modo-manual-el-juego-de-gestión)
 7. [Vista del superusuario](#7-vista-del-superusuario)
-8. [Guía para la demostración](#8-guía-para-la-demostración)
-9. [Preguntas frecuentes](#9-preguntas-frecuentes)
-10. [Glosario](#10-glosario)
+8. [Producción: piezas, almacenes, bodega y camión](#8-producción-piezas-almacenes-bodega-y-camión)
+9. [El mapa de la ciudad](#9-el-mapa-de-la-ciudad)
+10. [La ensambladora](#10-la-ensambladora)
+11. [Guía para la demostración](#11-guía-para-la-demostración)
+12. [Preguntas frecuentes](#12-preguntas-frecuentes)
+13. [Glosario](#13-glosario)
 
 ---
 
@@ -113,9 +116,12 @@ que usted lo pone en marcha.
 | Bitácora | Abajo a la izquierda | Las últimas líneas de lo que ha pasado |
 | Panel del juego | Abajo a la derecha | La caja de la compañía y, en modo manual, los botones del juego |
 | Panel de la máquina | A la derecha, al hacer clic en una máquina | Los datos de la máquina y las acciones del operador |
+| Selector de pieza | Debajo de las pestañas | Qué pieza fabrica la compañía ([sección 8](#8-producción-piezas-almacenes-bodega-y-camión)) |
 
-El botón **Compañía / Superusuario** de la barra cambia entre esta vista y la del superusuario, que ve
-todas las compañías a la vez ([sección 7](#7-vista-del-superusuario)).
+Los botones **Compañía / Superusuario / Mapa / Ensambladora** de la barra cambian de vista: el
+superusuario ve todas las compañías a la vez ([sección 7](#7-vista-del-superusuario)), el mapa muestra
+la ciudad con los camiones ([sección 9](#9-el-mapa-de-la-ciudad)) y la ensambladora, lo que se arma y se
+vende ([sección 10](#10-la-ensambladora)).
 
 ### Cómo funciona la planta, en pocas palabras
 
@@ -124,7 +130,7 @@ Hay **tres compañías** (Planta Norte, Centro y Sur), cada una con seis máquin
 compañía:
 
 1. Alguna máquina puede **desarrollar un fallo**. Cuanta más carga, más desgaste y más fallos previos
-   tenga, más probable es.
+   tenga, más probable es. **Una máquina sin pieza tiene carga 0 y no falla.**
 2. Las máquinas en marcha **leen sus sensores**.
 3. Si una lectura se sale de lo normal, se genera una **alarma** (un evento) que entra a la banda de
    eventos.
@@ -133,8 +139,13 @@ compañía:
 6. Los técnicos libres **toman la orden más urgente**, si es de su especialidad.
 7. Las máquinas que llevan mucho tiempo sin revisión reciben una orden de **mantenimiento preventivo**
    (P4).
-8. Se **cobra y se paga**: las máquinas que producen generan ingresos y los técnicos que trabajan
-   cuestan mano de obra.
+8. Las **piezas** avanzan por sus máquinas, y las terminadas van a la **bodega**
+   ([sección 8](#8-producción-piezas-almacenes-bodega-y-camión)).
+9. Se **cobra y se paga**: los técnicos que trabajan cuestan mano de obra, y cada 30 ticks se paga un
+   impuesto.
+
+Además, en toda la ciudad, los **camiones** llevan las piezas a la **ensambladora**, que arma productos
+y los **vende**: es la única forma de que entre plata.
 
 Una **partida** dura **1000 ticks**. Al terminar se muestra su resumen.
 
@@ -163,7 +174,7 @@ misma simulación**: los mismos fallos, en las mismas máquinas, en los mismos t
 La barra muestra la semilla **de la compañía** que se está viendo. Cada una se calcula a partir de la
 semilla maestra (7 por omisión): Planta Norte usa 7000, Planta Centro 7001 y Planta Sur 7002.
 
-> Sus acciones (inyectar un fallo, cambiar la carga, asignar una orden) sí modifican lo que ocurre
+> Sus acciones (inyectar un fallo, cambiar la pieza, asignar una orden) sí modifican lo que ocurre
 > después. Para repetir una demostración, repita también sus acciones en el mismo tick.
 
 ---
@@ -287,7 +298,11 @@ Abajo a la izquierda, las últimas líneas de lo que ocurrió, con el tick al co
 | `Tick 7: Luis atiende OT-3 ROBOT-01 (P2, especialidad distinta: 16 ticks)` | Un técnico tomó una orden de la otra especialidad: tarda el doble |
 | `Tick 397: Ana terminó OT-135 PRENSA-01; PRENSA-01 vuelve a operar` | La reparación terminó |
 | `Tick 398: Preventivo: OT-139 COMPRES-01 → P4 BAJA` | La máquina cumplió su límite de desgaste |
-| `Tick 7: Operador: Carga HORNO-01: 65% → 90%` | Una acción suya |
+| `Tick 7: Operador: Pieza: ninguna → Eje` | Una acción suya |
+| `Tick 23: Eje #3 terminada: a la bodega (3/60)` | Una pieza terminó su ruta |
+| `Tick 41: El camión sale con 5 piezas` | El camión salió hacia la ensambladora |
+| `Tick 49: Venta en la ensambladora: Ventilador por 30000` | Entró plata a la caja |
+| `Tick 29: Impuesto: 6000 (6 máquinas)` | El impuesto de cada 30 ticks |
 | `Tick 400: Fabricante 1 inicia el overhaul de PRENSA-01 (30 ticks, costo 120000)` | Salió el camión del fabricante |
 
 ---
@@ -301,7 +316,9 @@ seleccionada, con el anillo de la cola circular en el piso. -->
 
 ### Los datos de la máquina
 
-- **Carga:** qué tan exigida está la máquina (0 a 100 %). Con más carga produce más, pero falla más.
+- **Pieza:** la pieza que tiene adentro y los ticks que le faltan, o *espera la máquina siguiente*.
+- **Carga:** qué tan exigida está la máquina (0 a 100 %). **La pone la pieza**: cada etapa de una pieza
+  tiene su carga. Sin pieza, la carga es 0 y la máquina no falla.
 - **Preventivo:** ticks desde el último mantenimiento preventivo, frente al límite. Por ejemplo,
   `37 / 55 ticks`. Al llegar al límite se genera una orden preventiva P4.
 - **Puntaje de fallos:** suma de sus fallos desde el último overhaul, pesados por gravedad: P1 suma 3,
@@ -328,18 +345,10 @@ el valor del sensor elegido, las marcas **F** (frente) y **L** (final), el tama�
 La lista de arriba del anillo elige qué sensor se dibuja. Pasar el mouse por una celda muestra el tick
 de su lectura.
 
-### Cambiar la carga
-
-1. Mueva el deslizador **Carga** al valor deseado.
-2. Pulse **Aplicar**.
-
-Con menos carga, la máquina falla menos pero produce menos. La acción queda en la pila y se puede
-deshacer.
-
 ### Parar y arrancar una máquina
 
 Pulse **Parar**: la máquina pasa a *Parada manual* (gris) y deja de leer sensores, de fallar y de
-producir. Para reanudarla, pulse **Arrancar** (es el mismo botón). Solo funciona cuando la máquina está
+avanzar su pieza. Para reanudarla, pulse **Arrancar** (es el mismo botón). Solo funciona cuando la máquina está
 *Operando* o en *Parada manual*. Se puede deshacer.
 
 ### Inyectar un fallo
@@ -371,9 +380,10 @@ también están en el ranking del superusuario.
 Pulse **↶ Deshacer** en la barra superior. Se revierte la acción más reciente de la compañía que se está
 viendo, la carpeta de arriba de la pila.
 
-**Qué se puede deshacer:** cambiar la carga, y parar o arrancar una máquina.
+**Qué se puede deshacer:** cambiar la pieza que fabrica la compañía, y parar o arrancar una máquina.
 
-**Qué no se puede deshacer:** inyectar un fallo, clasificar, asignar, aprobar un overhaul, reemplazar,
+**Qué no se puede deshacer:** comprar material, cambiar el umbral del camión o el producto de la
+ensambladora, inyectar un fallo, clasificar, asignar, aprobar un overhaul, reemplazar,
 crear compañías o máquinas, ni nada de lo que hace la simulación por sí sola. Una vez que un fallo
 genera una alarma, esa alarma ya está en una fila esperando su turno o ya se convirtió en una orden.
 Deshacerlo obligaría a sacarla del medio de la fila o a colarla de nuevo al frente, algo que una fila no
@@ -440,10 +450,12 @@ Cada compañía tiene su **caja**, que se ve en el panel del juego:
 
 | Concepto | Valor |
 |---|---|
-| Presupuesto inicial | $ 300.000 |
-| Ingreso por máquina produciendo, a carga 100 % | $ 1.000 por tick (proporcional a la carga) |
-| Máquina en alarma | Produce a media capacidad |
-| Máquina detenida, en mantenimiento, parada o en overhaul | No produce |
+| Presupuesto inicial | $ 500.000 |
+| Ingresos | Solo las **ventas** de la ensambladora ([sección 10](#10-la-ensambladora)) |
+| Material | Metal $ 1.000, polímero $ 800 y electrónico $ 3.000 por unidad |
+| Impuesto | $ 1.000 por máquina, cada 30 ticks |
+| Máquina en alarma | Su pieza avanza a media velocidad |
+| Máquina detenida, en mantenimiento, parada o en overhaul | Su pieza espera |
 | Mano de obra | $ 1.000 por cada tick que trabaja un técnico |
 | Overhaul | $ 120.000, al salir el camión |
 | Reemplazo | $ 300.000 |
@@ -458,16 +470,19 @@ quiebra. -->
 
 | Decisión | Lo que gana | Lo que pierde |
 |---|---|---|
-| Asignar una orden | La máquina vuelve a producir | Mano de obra |
+| Qué pieza fabricar | Las piezas difíciles hacen productos que valen más | Cargan más las máquinas: más fallos y más mano de obra |
+| El umbral del camión | Un umbral alto llena el camión | Las piezas esperan más en la bodega; con un umbral bajo el camión viaja casi vacío y la venta se frena |
+| Asignar una orden | La máquina vuelve a trabajar | Mano de obra |
 | Asignar a la otra especialidad | No espera a un técnico de la suya | La reparación tarda el doble y cuesta el doble |
-| No asignar todavía | No paga mano de obra | La máquina parada no produce |
-| Bajar la carga | La máquina falla menos | Produce menos |
+| No asignar todavía | No paga mano de obra | La pieza de esa máquina espera |
 | Aprobar un overhaul | El puntaje de la máquina vuelve a 0 y deja de fallar de más | $ 120.000 |
 | Reemplazar la máquina | Una máquina nueva, sin desgaste | $ 300.000 |
 
-El modo automático es la **referencia**: nunca baja la carga ni pide overhauls, y siempre espera al
-técnico de la especialidad correcta. Con la misma semilla, un buen jugador debe terminar con más caja.
-En las mediciones del equipo, bajar la carga de las máquinas al 70 % ya le gana al automático.
+El modo automático solo maneja el **mantenimiento**: nunca pide overhauls y siempre espera al técnico
+de la especialidad correcta. **Qué fabricar, qué comprar y cuándo enviar el camión lo decide siempre
+usted**, en los dos modos. En las mediciones del equipo, con el umbral del camión en 10: no hacer nada
+deja la caja casi en 0; fabricar tornillos al detal apenas empata; los ventiladores terminan con más
+del doble del presupuesto y los motores con casi el triple. Con el umbral en 3, la mayoría quiebra.
 
 ### El fin de la partida
 
@@ -541,7 +556,10 @@ en 0. Cuesta $ 300.000 y solo se puede hacer con la máquina libre (operando o p
 
 - **Crear compañía:** escriba un nombre y pulse **Crear**. El nombre no se puede repetir (no importan
   las mayúsculas ni los espacios a los lados). La compañía nueva aparece al final, con las seis
-  máquinas de siempre, sus cuatro técnicos, el presupuesto inicial y el mismo tick que las demás.
+  máquinas de siempre, sus cuatro técnicos y el mismo tick que las demás, y su fábrica en el borde del
+  mapa. **Cada fábrica nueva cuesta el doble que la anterior** ($ 50.000, $ 100.000, $ 200.000…): el
+  costo se descuenta de su presupuesto inicial, y el formulario lo muestra antes de crearla. Cuando el
+  costo alcanza al presupuesto, el botón se desactiva.
 - **Crear máquina:** elija la compañía y el tipo, y escriba la etiqueta (si la deja vacía, se usa la que
   sugiere el campo, por ejemplo `PRENSA-02`). La etiqueta no se puede repetir dentro de la compañía.
   La máquina aparece al final del inventario y en el ranking.
@@ -565,7 +583,107 @@ global o el de una compañía.
 
 ---
 
-## 8. Guía para la demostración
+## 8. Producción: piezas, almacenes, bodega y camión
+
+![La fábrica con el selector de pieza abierto, los almacenes y la bodega](img/web/fabrica-produccion.png)
+
+### El selector de pieza
+
+Arriba a la izquierda dice **Fabrica: …**. Al hacer clic se abre la lista de piezas, cada una con su
+color, lo que gasta de material y su **ruta** de máquinas, por ejemplo *TORNO (60 %, 4 t) → HORNO
+(40 %, 3 t)*: primero el torno, con carga 60 %, durante 4 ticks; luego el horno.
+
+| Pieza | Material | Ruta |
+|---|---|---|
+| Tornillo | 1 metal | Prensa |
+| Eje | 2 metal | Torno → Horno |
+| Carcasa | 2 polímero | Compresor → Horno |
+| Placa | 1 electrónico + 1 polímero | Robot |
+| Rotor | 2 metal + 1 electrónico | Prensa → Torno → Bomba |
+
+Elija **Ninguna** para que no entren piezas nuevas: las que ya están adentro terminan. Cambiar la pieza
+**se puede deshacer**.
+
+### Cómo avanza una pieza
+
+En cada tick, si hay material y la primera máquina de la ruta está libre, **entra una pieza nueva** y
+gasta su material. La máquina toma la carga de esa etapa. La pieza se ve como un **cubo de su color**
+junto a la máquina, con los ticks que le faltan. Al terminar la etapa pasa a la siguiente máquina; si
+esa máquina está ocupada, parada o en reparación, la pieza **espera** en la que está (dice *espera*). Al
+terminar la ruta va a la bodega.
+
+### Los almacenes
+
+Adelante a la izquierda están los tres depósitos de material: **Metal**, **Polímero** y
+**Electrónico**. El bloque de color sube según lo que hay. Al hacer clic se abre su panel: existencias
+(máximo 50), precio, la **compra** (elija la cantidad y pulse **Comprar**; se cobra de la caja y no se
+deshace) y las piezas que usan ese material. Arranca con 20 de cada uno. **Sin material no entran piezas.**
+
+### La bodega
+
+El cuadro de casillas del frente es la bodega: **una fila** con lugar para 60 piezas. Las piezas se
+acomodan en orden de llegada, y el camión se lleva **las primeras**. Si llega una pieza con la bodega
+llena, **se pierde**. Al hacer clic se abre su panel, con cuántas hay de cada pieza y la fila en orden.
+
+### El camión y el umbral de envío
+
+Mientras está en la fábrica, el camión de la compañía se ve estacionado junto a la bodega. Sale cuando
+la bodega tiene al menos **el umbral de envío** de piezas (5 al empezar, como máximo 10, que es lo que
+le cabe). Con 0 no sale nunca. El umbral se cambia en el panel de la bodega (**Aplicar**). Mientras
+viaja, junto a la bodega dice *Camión: de ida · ver Mapa*.
+
+Un viaje de ida y vuelta tarda unos 18 ticks. **Con un umbral bajo, el camión viaja casi vacío** y la
+venta se frena; con uno alto, las piezas esperan más en la bodega.
+
+---
+
+## 9. El mapa de la ciudad
+
+![El mapa con dos camiones en camino y calles con eventos de tráfico](img/web/mapa-camiones.png)
+
+La pestaña **Mapa** muestra la ciudad: una cuadrícula de **25 intersecciones** unidas por **40
+calles**. Es un **grafo**: cada intersección es un nodo y cada calle una arista. En el centro está la
+**ensambladora** (morada) y en el borde las **fábricas** (azules), con su nombre.
+
+- **Cada calle cuesta 2 ticks.** A veces aparece un **evento de tráfico** que la encarece por un
+  tiempo: la calle se pinta de amarillo a rojo según cuánto suma, con su costo encima.
+- **Los camiones**, del color de su compañía, avanzan por las calles. La línea punteada es la **ruta**
+  que calculó el algoritmo de **Dijkstra**: el camino más barato hasta su destino, con los costos de ese
+  momento.
+- **Cada vez que un camión llega a una intersección, vuelve a calcular la ruta**: si un evento encareció
+  el camino que llevaba, la línea cambia. Dentro de una calle no cambia: el costo se toma al entrar.
+- El panel de abajo a la izquierda da las cifras exactas: la ruta de cada camión (por ejemplo
+  *20→15→10→11→12*), la calle por la que va y los ticks que le faltan, y cada evento con su costo.
+
+---
+
+## 10. La ensambladora
+
+![La ensambladora, con una tarjeta por compañía](img/web/ensambladora.png)
+
+La pestaña **Ensambladora** muestra una tarjeta por compañía: su **línea** dentro de la ensambladora.
+
+- **El producto:** elija qué arma la línea. Debajo dice qué piezas pide y cuántos ticks tarda:
+
+  | Producto | Piezas | Ticks | Precio |
+  |---|---|---|---|
+  | Tornillos al detal | 1 tornillo | 0 (venta inmediata) | $ 2.500 |
+  | Ventilador | eje + carcasa + placa | 3 | $ 30.000 |
+  | Motor | rotor + eje + carcasa + placa | 5 | $ 60.000 |
+
+- **La estación:** arma un producto a la vez, con su barra de avance. Si faltan piezas dice *esperando
+  piezas*.
+- **Piezas recibidas:** lo que han traído los camiones de **esa** compañía. Cada compañía necesita la
+  receta completa: los ejes de una no sirven para los ventiladores de otra.
+- **Vendidos:** cada producto terminado se vende de inmediato y el precio entra a la **caja de esa
+  compañía**. Arriba a la derecha, el total vendido.
+
+Para armar ventiladores o motores hay que **ir cambiando de pieza** en la fábrica, para tener de todas
+las que pide la receta. Cambiar el producto no se deshace.
+
+---
+
+## 11. Guía para la demostración
 
 Esta secuencia muestra todas las estructuras en acción. Use la semilla por omisión (7) para que los
 resultados coincidan con los descritos.
@@ -618,45 +736,64 @@ Siga desde el final del paso 6 de la guía A (tick 6).
 
 ### C. La pila de deshacer
 
-1. Haga clic en **HORNO-01**. Ponga la carga en 90 y pulse **Aplicar**; luego en 60 y **Aplicar**.
+1. En el selector de pieza elija **Eje** y luego **Placa**.
 2. Haga clic en **COMPRES-01** y pulse **Parar**.
 3. En el escritorio hay tres carpetas, y la cima es *Parar COMPRES-01*. El botón dice **Deshacer (3)**.
-4. Pulse **Deshacer** tres veces: COMPRES-01 vuelve a arrancar y luego el horno recupera sus cargas, en
-   orden inverso al que usted las hizo.
+4. Pulse **Deshacer** tres veces: COMPRES-01 vuelve a arrancar, la pieza vuelve a *Eje* y luego a
+   *Ninguna*, en orden inverso al que usted lo hizo.
 
 ### D. El montículo de overhauls
 
-1. Pulse **Reiniciar** y luego **Automático**.
-2. Avance hasta el **tick 400**. Con **Paso** son 400 clics; es más rápido con este comando en otra
-   terminal:
-   ```bash
-   for i in $(seq 400); do curl -s -X POST localhost:8080/api/simulacion/paso > /dev/null; done
-   ```
-3. Abra **Superusuario**. En el ranking hay siete máquinas con recomendación OVERHAUL; la primera es
-   PRENSA-01 de Planta Norte, con 39 puntos.
-4. Pulse **Aprobar overhaul** en este orden: PRENSA-01 de **Planta Centro** (35), PRENSA-01 de **Planta
-   Sur** (36) y PRENSA-01 de **Planta Norte** (39).
-5. En el panel **Overhauls**, el orden de salida es Norte, Sur y Centro: la de Planta Centro se aprobó
-   primero, pero sale última porque su puntaje es el menor.
-6. Pulse **Manual** y luego **🚚 Despachar camión** dos veces: Fabricante 1 va a Planta Norte y
-   Fabricante 2 a Planta Sur. El botón se desactiva, porque ya no hay técnicos del fabricante libres: la
-   solicitud de Planta Centro espera.
-7. Abra **Planta Norte** en el diorama: el camión está junto a PRENSA-01, que dice *En overhaul*.
+Las recomendaciones de overhaul aparecen cuando las máquinas **trabajan y fallan**, y una máquina sin
+pieza no falla. Hay dos formas de llegar a ellas:
+
+- **Jugando:** en cada compañía, fabrique piezas para motores (rotor, eje, carcasa y placa), compre
+  material cuando se acabe y deje correr en **Automático**. En las mediciones del equipo, con producción
+  continua de motores la primera recomendación aparece hacia el tick 350, y en el tick 600 hay unas 6.
+- **Rápido, en modo manual:** inyecte fallos *SEVERA* en la misma máquina, clasifíquelos y asígnelos
+  (guía A). Cada uno suma 3 puntos, y la recomendación aparece a los 30.
+
+Con tres máquinas recomendadas, de compañías distintas:
+
+1. Abra **Superusuario** y pulse **Aprobar overhaul** empezando por la de **menor** puntaje y terminando
+   por la de mayor.
+2. En el panel **Overhauls**, el orden de salida es el inverso: sale primero la de mayor puntaje,
+   aunque se aprobó de última. Eso hace el montículo.
+3. Pulse **Manual** y luego **🚚 Despachar camión** dos veces: los dos técnicos del fabricante salen.
+   El botón se desactiva, porque ya no quedan técnicos libres: la tercera solicitud espera.
+4. Abra la compañía de la primera en el diorama: el camión del fabricante está junto a la máquina, que
+   dice *En overhaul*.
+
+Una máquina con una pieza adentro no está libre para el overhaul: el camión espera a que la pieza salga.
 
 ### E. El historial
 
-En **Superusuario**, después de la guía D, la gráfica muestra los ticks 0 a 399. Para el historial
-global, el total de fallos es 495 y el pico 6. Mueva los deslizadores para elegir una ventana más
-pequeña y vea cómo cambian el total y el pico.
+En **Superusuario**, después de la guía D, la gráfica muestra los ticks que han pasado. Mueva los
+deslizadores para elegir una ventana más pequeña y vea cómo cambian el total y el pico de fallos y de
+costo. El costo incluye ahora el material comprado y el impuesto.
 
 ### F. El fin de la partida
 
-Pulse **Iniciar** (o use el comando de la guía D con `seq 1000`) y deje correr la partida hasta el
-tick 1000. El reloj se detiene solo y aparece el resumen.
+Pulse **Iniciar** y deje correr la partida hasta el tick 1000. El reloj se detiene solo y aparece el
+resumen.
+
+### G. La cadena completa y Dijkstra
+
+1. Pulse **Reiniciar**. En **Planta Norte** elija la pieza **Tornillo**; en el panel de la bodega,
+   ponga el umbral en **5** y pulse **Aplicar**.
+2. En **Ensambladora**, elija **Tornillos al detal** en la tarjeta de Planta Norte.
+3. Pulse **Iniciar** y vuelva a la compañía: cada 2 ticks un tornillo sale de la prensa y entra a la
+   bodega. Cuando hay 5, el camión sale (la bitácora dice *El camión sale con 5 piezas*).
+4. Abra **Mapa**: el camión rojo avanza con su ruta punteada. Si aparece un evento sobre su camino,
+   observe que al llegar a la siguiente intersección **la ruta cambia** por una más barata.
+5. Abra **Ensambladora**: al llegar el camión, los tornillos se venden de inmediato y suben los
+   vendidos. En la compañía, la caja sube $ 2.500 por cada uno.
+6. Cuando el metal llegue a 0, haga clic en el almacén de **Metal** y compre: sin material no entran
+   piezas nuevas.
 
 ---
 
-## 9. Preguntas frecuentes
+## 12. Preguntas frecuentes
 
 **La página dice "No se pudo conectar con el backend". ¿Qué hago?**
 El backend no está corriendo, o todavía está arrancando. Si usó `./levantar.sh` o `levantar.ps1`, revise la terminal; si
@@ -700,6 +837,23 @@ ver ese arreglo, así que el panel muestra lo que sí se puede saber sin inventa
 Porque la máquina de la cima no está libre, o porque los dos técnicos del fabricante están ocupados. El
 camión no se salta a la segunda solicitud: espera a que la primera se pueda atender.
 
+**Elegí una pieza y no pasa nada. ¿Por qué?**
+Revise el almacén: si falta alguno de los materiales que gasta la pieza, no entra. También puede ser
+que la primera máquina de la ruta esté ocupada, parada o en reparación.
+
+**La bodega está llena y la bitácora dice "se pierde". ¿Qué hago?**
+El camión no alcanza a llevarse las piezas. Suba el umbral de envío para que lleve más por viaje, o
+elija **Ninguna** mientras la bodega se vacía.
+
+**Las máquinas casi no fallan. ¿Es normal?**
+Sí: una máquina sin pieza tiene carga 0 y no falla. Las que trabajan con piezas pesadas (prensa y torno
+con rotores, por ejemplo) son las que fallan.
+
+**¿Por qué el camión no va por el camino más corto?**
+Va por el más **barato**, no por el de menos calles: si hay un evento de tráfico en el camino corto,
+Dijkstra elige otro. Y si el evento aparece cuando ya está dentro de la calle, sigue: el costo se toma
+al entrar.
+
 **¿Por qué la semilla dice 7000 y no 7?**
 La barra muestra la semilla de la compañía que se está viendo, que se calcula a partir de la semilla
 maestra (ver [La semilla](#la-semilla)).
@@ -710,7 +864,7 @@ inconsistente, así que la acción se retira de la pila sin aplicarse. Ver [Desh
 
 ---
 
-## 10. Glosario
+## 13. Glosario
 
 | Término | Significado |
 |---|---|
@@ -728,5 +882,14 @@ inconsistente, así que la acción se retira de la pila sin aplicarse. Ver [Desh
 | **Overhaul** | Servicio completo de un técnico del fabricante: 30 ticks, $ 120.000, y el puntaje vuelve a 0. |
 | **Reemplazo** | Cambiar una máquina por una nueva en la misma posición: $ 300.000. |
 | **Caja** | El dinero de una compañía. Si baja de 0, la compañía queda en quiebra. |
-| **Disponibilidad** | Porcentaje del tiempo en que las máquinas de una compañía produjeron. |
+| **Disponibilidad** | Porcentaje del tiempo en que las máquinas de una compañía trabajaron con una pieza. |
+| **Pieza** | Lo que fabrica una fábrica: gasta material y recorre una ruta de máquinas. |
+| **Ruta** | Las máquinas por las que pasa una pieza, en orden, con la carga y los ticks de cada etapa. |
+| **Bodega** | La fila de piezas terminadas de una fábrica, con lugar para 60. |
+| **Umbral de envío** | Piezas en la bodega que hacen salir al camión. Con 0 no sale. |
+| **Grafo / mapa** | Las intersecciones (nodos) unidas por calles (aristas), cada una con su costo en ticks. |
+| **Evento de tráfico** | Encarece una calle durante unos ticks. |
+| **Dijkstra** | El algoritmo con que el camión calcula el camino más barato, en cada intersección. |
+| **Ensambladora** | Donde los camiones descargan y cada compañía arma y vende sus productos. |
+| **Impuesto** | $ 1.000 por máquina, cada 30 ticks. |
 | **Modo automático / manual** | En automático la simulación decide todo; en manual, el jugador clasifica, asigna y despacha. |

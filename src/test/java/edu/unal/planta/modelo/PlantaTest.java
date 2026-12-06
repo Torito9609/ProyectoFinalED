@@ -59,7 +59,7 @@ class PlantaTest {
     @Test
     @DisplayName("tras muchos ticks el ranking coincide con ordenar el inventario, y se rehace al reiniciar")
     void rankingCoincideConOrdenarElInventario() {
-        Planta planta = new Planta(SEMILLA);
+        Planta planta = plantaCargada();
         for (int i = 0; i < 500; i++) {
             planta.tick();
         }
@@ -361,38 +361,6 @@ class PlantaTest {
     }
 
     @Test
-    @DisplayName("una máquina produce en proporción a su carga, y detenida no produce")
-    void maquinaDetenidaNoProduce() {
-        Planta planta = plantaSinFallosAleatorios();
-        planta.maquina(PRENSA).cambiarCarga(100);
-
-        planta.tick();
-        assertEquals(ConfiguracionPlanta.INGRESO_POR_TICK, planta.ingresos(),
-                "solo produce la prensa, a carga 100");
-
-        planta.ejecutar(new PararOArrancarMaquina(planta.maquina(PRENSA)));
-        planta.tick();
-        assertEquals(ConfiguracionPlanta.INGRESO_POR_TICK, planta.ingresos(),
-                "parada, la prensa ya no suma");
-        assertEquals(ConfiguracionPlanta.PRESUPUESTO_INICIAL + ConfiguracionPlanta.INGRESO_POR_TICK,
-                planta.caja());
-    }
-
-    @Test
-    @DisplayName("una máquina en alarma produce a media capacidad")
-    void maquinaEnAlarmaProduceLaMitad() {
-        Planta planta = plantaSinFallosAleatorios();
-        planta.cambiarModo(ModoSimulacion.MANUAL);
-        planta.maquina(PRENSA).cambiarCarga(100);
-        planta.inyectarFallo(PRENSA, VIBRACION, Magnitud.LEVE);
-
-        planta.tick();
-        assertEquals(EstadoMaquina.EN_ALARMA, planta.maquina(PRENSA).estado());
-        assertEquals(ConfiguracionPlanta.INGRESO_POR_TICK * ConfiguracionPlanta.PRODUCCION_EN_ALARMA / 100,
-                planta.ingresos(), "en alarma la prensa produce la mitad");
-    }
-
-    @Test
     @DisplayName("cada tick de trabajo de un técnico se cobra como mano de obra")
     void manoDeObra() {
         Planta planta = plantaSinFallosAleatorios();
@@ -456,6 +424,18 @@ class PlantaTest {
      *
      * @return planta lista para que la prueba provoque solo lo que le interesa
      */
+    /**
+     * Una planta con todas sus máquinas en carga 80, como si cada una tuviera una pieza: así
+     * aparecen fallos al azar. Desde la Entrega 3 una máquina sin pieza tiene carga 0 y no falla.
+     */
+    private static Planta plantaCargada() {
+        Planta planta = new Planta(SEMILLA);
+        for (Maquina maquina : planta.inventario()) {
+            maquina.cambiarCarga(80);
+        }
+        return planta;
+    }
+
     private static Planta plantaSinFallosAleatorios() {
         Planta planta = new Planta(SEMILLA);
         for (Maquina maquina : planta.inventario()) {

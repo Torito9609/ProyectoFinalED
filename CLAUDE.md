@@ -5,7 +5,7 @@ Equipo: **Cristian Robayo** y **Kevin Toro**.
 
 Este documento es la fuente de verdad del diseño. Cualquier cambio de decisión se registra aquí antes de implementarlo.
 
-**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
+**Estado:** la Entrega 1 está cerrada (versión Swing, etiqueta de Git `entrega-1`). La Entrega 2 está cerrada e integrada en `main` (la rama `entrega-2` se borró el 16 de noviembre de 2026): el proyecto migró a **Spring Boot** y este repositorio queda como **backend**. El frontend vive en un repositorio aparte. El diseño de la Entrega 2 está en la sección 16 y su plan de commits en la sección 17. **La Entrega 3 (final) está terminada en la rama `entrega-3`** de los dos repositorios (6 de diciembre de 2026), pendiente de integrar en `main`: grafos, con un mapa de la ciudad por donde viajan camiones con Dijkstra, y la cadena material → pieza → producto. Su diseño está en la sección 18 y su plan por hitos en la sección 19. **El avance (qué commit sigue) se lleva en la tabla "Control de etapas" de `docs/BITACORA_DESARROLLO.md`**, y el resumen de cada sesión de trabajo en `docs/sesiones/`.
 
 ---
 
@@ -38,6 +38,14 @@ El proyecto es incremental: las entregas 2 y 3 añadirán estructuras sobre esta
 - Decisión del 10 de noviembre de 2026 (commit 14c): **la dificultad se pospone.** Una máquina en alarma produce a media capacidad, pero las mediciones mostraron que el overhaul y bajar la carga nunca superan al modo automático: los técnicos están saturados, y fallar menos no acorta la fila. Ver la sección 16, "Valores iniciales", y `docs/BITACORA_DESARROLLO.md`.
 - Decisión del 10 de noviembre de 2026 (commit 14d): **2 técnicos de cada especialidad, máquinas que fallan más y mano de obra más barata.** Con un técnico por especialidad, cada cola de técnicos tenía a lo sumo un elemento y el juego era aburrido. Ver la sección 16, "Hallazgo del commit 14d".
 - Decisión del 10 de noviembre de 2026: **el árbol n-ario se pospone** (opción A). Con una jerarquía de profundidad fija (organización → compañías → máquinas), una lista de compañías hace lo mismo. A cambio, se pueden **crear compañías y máquinas**, con nombres únicos garantizados por un conjunto (`TreeSet`). El árbol n-ario vuelve como **opción B** para la entrega final, con una jerarquía de niveles variables (sedes y líneas). Ver la sección 16, "Crear compañías y máquinas" y "Opción B".
+
+### Entrega 3 (final)
+
+**Presentación:** fecha por definir.
+
+- Requisito: **incluir grafos** en el proyecto.
+- Decisión del 6 de diciembre de 2026: se toma una **versión simplificada** de la propuesta de Cristian. Las fábricas (las compañías de hoy) compran material y fabrican **piezas**, que recorren una secuencia de máquinas. Las piezas terminadas van a una **bodega**, y un **camión** las lleva por un **mapa de la ciudad** (un grafo) hasta una **ensambladora**, que arma **productos** y los vende. El camión elige su ruta con **Dijkstra** y la recalcula en cada intersección, porque los eventos de tráfico cambian el costo de las calles. Ver la sección 18.
+- De la propuesta se simplifica la ensambladora (sin máquinas, técnicos ni fallos, al menos por ahora) y se deja **un camión por fábrica**. Decisiones del equipo: la ensambladora tiene **una línea por compañía** (la venta va a la caja de esa compañía); la pieza y la compra de material **siempre las decide el jugador**, y el modo automático solo maneja el mantenimiento; se **quita el botón de cambiar la carga**, porque ahora la fija la pieza.
 
 ---
 
@@ -212,7 +220,7 @@ Patrón **Comando**: cada acción deshacible guarda lo necesario para revertirse
 
 **Se pueden deshacer:**
 - Parar o arrancar manualmente una máquina (OPERANDO ↔ PARADA_MANUAL).
-- Cambiar la carga de una máquina.
+- Cambiar la carga de una máquina. **Se quitó en el commit E3-12 (Entrega 3):** ahora la carga la pone la pieza, y en su lugar se deshace el cambio de pieza seleccionada (sección 18).
 
 **No se pueden deshacer:** clasificar, asignar ni inyectar un fallo. Deshacerlas obligaría a reinsertar por el frente de una cola FIFO o a sacar un elemento que no es el siguiente de la cola con prioridad. Ambas cosas violan el tipo abstracto de datos. **Esta explicación debe aparecer en el documento explicativo.**
 
@@ -290,6 +298,10 @@ Qué muestra cada panel:
 
 **Fuera de alcance (Entrega 2):** autenticación de usuarios (el "superusuario" es una vista, no un login), persistencia, WebSockets, despliegue en la nube, **eliminar compañías o máquinas** (ver la sección 16), recursos como aceite y repuestos, y comparar partidas guardadas.
 
+**Mínimo obligatorio (Entrega 3, backend):** el grafo con Dijkstra, el mapa con eventos de tráfico, el catálogo de materiales, piezas y productos, el almacén de materiales con compra, el recorrido de las piezas por las máquinas, la bodega, el camión, la ensambladora simplificada, el impuesto y el costo creciente de las fábricas nuevas, la API de todo lo anterior, y sus pruebas (sección 18).
+
+**Fuera de alcance (Entrega 3, por ahora):** máquinas, técnicos y fallos en la ensambladora, un segundo camión por fábrica, un mostrador con demanda limitada y más de tres materiales. Se pueden retomar si sobra tiempo.
+
 **Opcional para la entrega final:** la opción B (jerarquía con niveles variables en un árbol n-ario), la opción C (recursos con pedidos) y la opción D (guardar partidas y compararlas), en la sección 16.
 
 ---
@@ -328,6 +340,13 @@ Qué muestra cada panel:
 - [x] `docs/MANUAL_USUARIO.md`: reescrito para la versión web (12 de noviembre). Faltan dos capturas que requieren un clic (`panel-maquina.png` y `quiebra.png`), marcadas en el manual con un comentario
 - [ ] Video de máximo 5 minutos (enlace en el README)
 
+**Entrega 3 (este repositorio):**
+- [x] Javadoc de las clases nuevas, con la complejidad de `Grafo` y de Dijkstra
+- [x] `docs/API.md` con los endpoints nuevos y el aviso de que se quitó `PUT .../carga`
+- [x] `docs/DOCUMENTO_EXPLICATIVO.md`: una sección de la Entrega 3 (el grafo, Dijkstra con datos que cambian, las rutas como colas y el orden de máquinas que evita el bloqueo mutuo). **Pendiente de revisión del equipo**
+- [x] `docs/MANUAL_USUARIO.md`, `README.md` y `docs/USO_IA.md` actualizados
+- [ ] Video de máximo 5 minutos (enlace en el README)
+
 ---
 
 ## 13. Convenciones de código
@@ -351,11 +370,11 @@ El enunciado exige declarar el porcentaje de código generado con IA, así que s
 
 ## 15. Instrucciones para el asistente (Claude Code)
 
-- Trabajar **por etapas, una a la vez**, siguiendo el orden de la sección 11 (Entrega 1) o de la sección 17 (Entrega 2). Al terminar cada etapa: resumir qué se hizo y **esperar confirmación** antes de seguir. Antes de empezar una etapa, contar qué se va a hacer.
-- **Commits pequeños y revisables (Entrega 2):** un commit de la sección 17 a la vez. Antes de cada commit: ejecutar `./mvnw test`, resumir el diff, pedir permiso y esperar la revisión manual del equipo. No juntar varios commits del plan en uno.
+- Trabajar **por etapas, una a la vez**, siguiendo el orden de la sección 11 (Entrega 1), de la sección 17 (Entrega 2) o de la sección 19 (Entrega 3). Al terminar cada etapa: resumir qué se hizo y **esperar confirmación** antes de seguir. Antes de empezar una etapa, contar qué se va a hacer.
+- **Commits pequeños y revisables (Entregas 2 y 3):** un commit de la sección 17 o 19 a la vez. Antes de cada commit: ejecutar `./mvnw test`, resumir el diff, pedir permiso y esperar la revisión manual del equipo. No juntar varios commits del plan en uno.
 - **Mantenerlo simple.** Las pruebas cubren los casos que exige este documento, no todos los casos imaginables: unas pocas pruebas claras por estructura, sin casos defensivos extra salvo que el equipo los pida. Preferir la solución directa antes que la extensible. Antes de agregar clases, capas, interfaces o métodos que este documento no pida, **proponerlo** en vez de implementarlo. El criterio es que el equipo pueda explicar todo el código en clase.
 - **Explicar cada clase que se cree:** su responsabilidad, la estructura que usa y la complejidad de sus operaciones. El equipo debe poder defender cada línea ante el profesor.
-- Respetar las decisiones de las secciones 5 y 16. **No usar** `Stack`, `LinkedList` ni `Vector`. `PriorityQueue` se usa **solo** donde lo dice la sección 16 (solicitudes de overhaul, con secuencia como desempate); la cola P1–P4 sigue siendo la de la sección 5.
+- Respetar las decisiones de las secciones 5, 16 y 18. **No usar** `Stack`, `LinkedList` ni `Vector`. `PriorityQueue` se usa **solo** donde lo dicen las secciones 16 (solicitudes de overhaul, con secuencia como desempate) y 18 (Dijkstra); la cola P1–P4 sigue siendo la de la sección 5.
 - No agregar dependencias distintas de las de la sección 3 (Spring Boot web MVC y el starter de pruebas).
 - El modelo y las estructuras no importan Spring. Si una tarea parece exigirlo, la lógica va en `servicio/` o en `api/`.
 - Si una decisión de este documento resulta inviable o contradictoria, **decirlo y proponer el cambio antes de implementarlo**, y actualizar este documento.
@@ -597,3 +616,197 @@ Solo si hay tiempo y el equipo lo aprueba. El diseño detallado se registra en l
 - G1. `feat: árbol n-ario genérico`: la API propuesta el 7 de noviembre. Pruebas: un árbol de un solo nodo, preorden, postorden, totales por rama y eliminación.
 - G2. `feat: jerarquía con sedes y líneas`: la organización guarda las compañías en el árbol; el tick en preorden y los totales por rama en postorden.
 - G3. `feat: endpoints de la jerarquía`: crear sedes y líneas, y el árbol con los totales por rama.
+
+---
+
+## 18. Entrega 3: diseño (decisión del 6 de diciembre de 2026)
+
+Es la versión simplificada de la propuesta de Cristian. En el código, la "fábrica" sigue siendo la clase `Planta` y la "compañía" de la API: no se renombra nada.
+
+### La cadena completa
+```
+comprar material → almacén ─┐
+pieza seleccionada ─────────┴→ la pieza recorre sus máquinas → bodega (cola, tope 60)
+  → camión (Dijkstra por el mapa) → ensambladora, línea de la compañía → producto → venta → caja
+```
+
+### Estructuras de la Entrega 3
+
+| Estructura | Implementación | Uso en el proyecto | Justificación |
+|---|---|---|---|
+| Grafo ponderado no dirigido | **`Grafo` propio**, con lista de adyacencia: `ArrayList<ArrayList<Arista>>` | Mapa de la ciudad: las intersecciones son nodos y las calles, aristas | Java no trae grafos; por eso es propio, igual que `ColaCircular`. La cuadrícula es **dispersa** (cada nodo tiene a lo sumo 4 vecinos, E ≈ 2V): con la lista, recorrer los vecinos de un nodo cuesta O(grado) y la memoria es O(V + E). El peso se guarda **por calle** (un arreglo dinámico indexado por el id de la calle, porque al construir el grafo no se sabe cuántas calles tendrá), no por arista, así que cambiarlo cuesta O(1) y lo ven los dos sentidos. |
+| Montículo | `PriorityQueue` dentro de **Dijkstra** (`Grafo.caminoMasCorto`) | Ruta más barata del camión | O((V + E) log V). Usa **descarte perezoso**: un nodo puede entrar varias veces con distancias distintas; al salir, si ya estaba cerrado, se ignora. Es la misma técnica que la P4 que se descarta en la sección 16. Los empates se rompen por id de nodo, para que la ruta sea reproducible. |
+| Cola FIFO | `ArrayDeque<Etapa>` en cada `PiezaEnProceso` | Etapas que le faltan a la pieza | La pieza visita sus máquinas en orden y nunca vuelve atrás: es una cola. Pasar a la siguiente etapa es `poll()`, O(1). Con un `ArrayList` y `remove(0)` costaría O(n), porque corre los elementos. |
+| Cola FIFO con tope | `ArrayDeque<TipoPieza>` en `Planta` | Bodega de piezas terminadas (tope 60) | El camión se lleva **las primeras** n piezas: orden de llegada. Encolar y desencolar en O(1); el tope lo controla la planta. |
+| Arreglo indexado por enum | `EnumMap<Material, Integer>` y `EnumMap<TipoPieza, Integer>` | Almacén de materiales, recetas e inventario de la ensambladora | Por dentro es un arreglo indexado por el ordinal del enum: consultar y actualizar en O(1). Es el mismo argumento que el arreglo de 4 colas de la cola P1–P4. |
+| Arreglo dinámico | `ArrayList<PiezaEnProceso>` en `Planta`; `ArrayList<LineaEnsamble>` en `Ensambladora` | Piezas dentro de la fábrica; una línea por compañía | Las piezas en proceso son a lo sumo una por máquina (p ≤ n), así que recorrerlas y quitar la que termina cuesta O(n) con n pequeño. La línea de cada compañía está en el **índice igual a su id**, como las compañías en `Organizacion`: O(1). |
+
+### Alternativas descartadas (para responder preguntas)
+- **Matriz de adyacencia:** con 25 nodos ocuparía 625 celdas para 40 calles, y ver los vecinos de un nodo costaría O(V) en vez de O(4). Conviene en grafos densos, y una ciudad no lo es.
+- **BFS:** encuentra el camino con menos calles, no el más barato. Solo sirve si todas las calles pesan lo mismo, y los eventos rompen eso.
+- **Floyd-Warshall:** calcula todos los pares en O(V³). Como los pesos cambian con cada evento, habría que repetirlo entero; a un camión solo le importa **un** origen.
+- **Calcular la ruta una sola vez al salir:** sería correcto con pesos fijos. **Recalcular en cada intersección es lo que justifica Dijkstra aquí**: un evento puede volver cara la ruta que se eligió. Solo se recalcula al llegar a un nodo, no en cada tick, porque dentro de una calle el camión no puede cambiar de camino.
+- **A\*:** con la distancia Manhattan como heurística exploraría menos nodos, pero no está en los temas del curso, y con 25 nodos no se nota.
+- **`HashMap` para el almacén:** funciona, pero `EnumMap` es un arreglo, no necesita hashing y recorre en el orden del enum.
+
+### Mapa de la ciudad
+- Cuadrícula de **5 × 5 intersecciones** (25 nodos y 40 calles), no dirigida. El nodo de la fila f y la columna c es `f × 5 + c`.
+- **La ensambladora** está en el nodo central (12). **Las fábricas** ocupan los 16 nodos del borde, en un orden fijo (primero las esquinas): la compañía `i` recibe la posición `i`. Por eso hay **como máximo 16 compañías**; crear la 17 responde `409`.
+- **Costo de una calle:** 2 ticks sin evento.
+- **Eventos de tráfico:** en cada tick, con probabilidad **60 %**, aparece un evento en una calle al azar que no tenga uno. Suma un costo k ∈ [1, 10] durante d ∈ [1, 10] ticks: la calle cuesta 2 + k. Al vencer vuelve a 2. En promedio hay unas 3 calles con evento a la vez (0,6 × 5,5). La lista de eventos activos es un `ArrayList` que se recorre en cada tick: O(e).
+- El mapa usa su propio `Random`, con semilla derivada de la maestra (`maestra × 1000 − 1`): la misma semilla produce los mismos eventos.
+
+### Camión (uno por fábrica)
+- Estados: `EN_FABRICA`, `DE_IDA` y `DE_REGRESO`. Capacidad: **10 piezas**.
+- **Umbral de envío** (0 a 10, por defecto 5; lo cambia el jugador): si el camión está en la fábrica y la bodega tiene al menos el umbral, carga las **primeras** `umbral` piezas (`poll` repetido) y sale. Con umbral 0 no sale nunca.
+- **Moverse, en cada tick:**
+  - en una calle: resta un tick; al llegar a 0, queda en el nodo del otro extremo;
+  - en un nodo: si es el destino, actúa. Si no, corre Dijkstra desde ese nodo, toma el primer paso de la ruta y entra en esa calle con el costo **que tiene en ese momento**. Un evento que aparece después no afecta a un camión que ya está en la calle.
+- **Al llegar a la ensambladora** descarga en la línea de su compañía en el mismo tick y emprende el regreso, otra vez con Dijkstra. Al llegar a la fábrica queda `EN_FABRICA`.
+- El camión de una compañía en quiebra no se mueve. Viajar no cuesta dinero (por ahora): el castigo de una mala ruta es que las piezas tardan más en venderse.
+- **Dónde vive (commit E3-8):** el camión es de la compañía, así que lo guarda la `Planta` y su estado viaja en el DTO de la compañía. Lo **mueve la `Organizacion`**, que es la dueña del mapa. Para entrar a la primera calle del camino, el grafo da `calleEntre(a, b)`, O(grado). Hasta el E3-9, las piezas entregadas solo se anotan en la bitácora. El umbral es un ajuste, no una acción: no se deshace, y al reiniciar vuelve a 5.
+
+### Materiales y almacén
+- Enum **`Material`**: `METAL`, `POLIMERO`, `ELECTRONICO`.
+- Cada fábrica tiene un almacén (`EnumMap`) con **tope de 50** por material y arranca con **20** de cada uno.
+- **Comprar** (material y cantidad) cobra precio × cantidad de la caja. Responde `400` si la cantidad no es positiva, y `409` si se pasa del tope, si no alcanza la caja o si la compañía está en quiebra. La compra no se deshace: es plata que ya salió.
+
+### Piezas: el recorrido por las máquinas
+- Catálogo en el enum **`TipoPieza`**: materiales que gasta y **ruta**, una lista de `Etapa(tipoMaquina, carga, ticks)`.
+- **Pieza seleccionada** por fábrica: un `TipoPieza` o **ninguna**. Con ninguna no entran piezas nuevas, pero las que ya están adentro terminan. Cambiar la selección **se puede deshacer** (comando `CambiarPiezaSeleccionada`, que reemplaza a `CambiarCargaMaquina` en la pila), con el mismo caso borde de la sección 8. Es el primer comando que no actúa sobre una máquina: su `maquina()` devuelve `null`.
+- `Maquina` gana la marca **`ocupada`**. Una máquina está **disponible** si está OPERANDO y no está ocupada. Las etapas piden un **tipo** de máquina, no una máquina: se toma la primera disponible de ese tipo en el orden del inventario, O(n).
+- **La carga la pone la pieza:** al entrar a una etapa, la máquina toma la carga de esa etapa, y al liberarse vuelve a **0**. Una máquina sin pieza tiene carga 0 y, con la fórmula de la sección 7, **no falla**. El preventivo sigue contando por calendario (no cambia).
+- **Paso 5b del tick de la planta (producir)**, después de avanzar los trabajos y antes de los preventivos. Va en los dos modos:
+  1. **Avanzar:** cada pieza resta un tick si su máquina está OPERANDO. Si la máquina está EN_ALARMA, avanza **solo en los ticks pares** (media capacidad, como el commit 14c). En cualquier otro estado (detenida, en mantenimiento, parada manual) espera.
+  2. **Pasar:** las piezas que terminaron su etapa, en orden de entrada. Si a la pieza no le quedan etapas, va a la bodega y libera la máquina. **Si la bodega está llena, la pieza se pierde** y se registra en la bitácora: para eso existe "ninguna". Si le quedan etapas, busca una máquina disponible del tipo siguiente. Si la encuentra, libera la actual, ocupa la nueva y hace `poll` de la etapa. Si no, **espera ocupando la actual**.
+  3. **Lanzar:** si hay pieza seleccionada, materiales suficientes y una máquina disponible del tipo de la primera etapa, descuenta los materiales y la pieza entra. Entra **a lo sumo una pieza por tick**.
+- **Cómo se evita el bloqueo mutuo:** una pieza en la máquina A que espera una máquina B, mientras otra pieza en B espera a A, se quedarían así para siempre. La regla: **toda ruta visita los tipos de máquina en el orden del enum `TipoMaquina`** (PRENSA, TORNO, ROBOT, COMPRESOR, HORNO, BOMBA), sin repetir tipo. Así, en el grafo de espera ("la pieza en A espera a B"), las flechas siempre van hacia un tipo mayor, el grafo no tiene ciclos y nunca hay bloqueo, aunque se cambie de pieza con piezas adentro. Una prueba revisa que el catálogo cumple la regla. **Este argumento va en el documento explicativo**: es otro uso de grafos.
+- **Una máquina con pieza** no está libre para el overhaul (se suma a la definición de "libre" de la sección 16), y no se puede reemplazar: responde `409`. Una pieza en una máquina que falla espera hasta que la reparen.
+- **Ingresos:** se quita el ingreso por producir de cada máquina (sección 16, "Economía"). Ahora la plata entra solo al **vender productos**. La disponibilidad cuenta como "produjo" a una máquina con pieza que avanzó en el tick.
+- **Presupuesto inicial: 500.000** (calibrado en el E3-15; en el E3-7 había subido de 300.000 a 1.000.000). Sin ingreso por tick, el capital inicial tiene que alcanzar hasta las primeras ventas.
+
+### Ensambladora (simplificada)
+- Una sola, en el nodo central, con una **`LineaEnsamble` por compañía** (índice = id de la compañía). Cada línea tiene:
+  - el inventario de piezas recibidas (`EnumMap`, sin tope);
+  - el **producto seleccionado** (`TipoProducto` o ninguno), que elige el jugador;
+  - una sola estación: un producto en curso y sus ticks restantes.
+- **En cada tick**, por línea: si la estación está libre, hay producto seleccionado y están las piezas, las descuenta y empieza. Al terminar, el producto se **vende de inmediato** y su precio entra a la caja de la compañía (el mostrador se simplifica: no hay límite de demanda). Un producto con 0 ticks se vende en el mismo tick: así funciona la venta directa de una pieza.
+- La línea lleva la cuenta de lo vendido por producto, para la vista. No tiene máquinas, técnicos ni fallos (fuera de alcance, sección 10).
+- **Commit E3-9:** las líneas van en un `ArrayList` con índice = id de la compañía (O(1)), como las compañías. Cambiar el producto **no se deshace**: la pila de deshacer es de la fábrica. La línea de una compañía en quiebra no trabaja. En un tick se pueden vender a lo sumo dos productos: el que termina y uno de 0 ticks que empieza.
+
+### Impuesto y costo de las fábricas nuevas
+- **Impuesto:** cada 30 ticks, cada fábrica que no esté en quiebra paga **1.000 por máquina** de su inventario (E3-15; antes 2.000). Se cobra en el paso 7b (contabilizar) cuando `(tick + 1) % 30 == 0`.
+- **Costo de una fábrica nueva:** 50.000 la primera que se crea, y se **duplica** con cada una (100.000, 200.000, …). Como la organización no tiene caja, la fábrica nueva arranca con **presupuesto inicial − costo**, y al reiniciar vuelve a ese valor. Si el costo alcanza al presupuesto, crearla responde `409`. Con el presupuesto de 500.000 (E3-15) se pueden crear 4 fábricas más, así que el límite de 16 del mapa no se alcanza con estos valores. El costo de la próxima viaja en `GET /api/simulacion` (`costoNuevaFabrica` y `puedeCrearFabrica`).
+
+### Catálogo (calibrado en el commit E3-15)
+
+| Material | Precio por unidad |
+|---|---|
+| Metal | 1.000 |
+| Polímero | 800 |
+| Electrónico | 3.000 |
+
+| Pieza | Materiales | Ruta: máquina (carga, ticks) |
+|---|---|---|
+| Tornillo | 1 metal | PRENSA (10 %, 2) |
+| Eje | 2 metal | TORNO (60 %, 4) → HORNO (40 %, 3) |
+| Carcasa | 2 polímero | COMPRESOR (50 %, 3) → HORNO (40 %, 3) |
+| Placa | 1 electrónico + 1 polímero | ROBOT (70 %, 4) |
+| Rotor | 2 metal + 1 electrónico | PRENSA (80 %, 3) → TORNO (70 %, 4) → BOMBA (50 %, 3) |
+
+| Producto | Piezas | Ticks | Precio | Costo de material |
+|---|---|---|---|---|
+| Tornillos al detal | 1 tornillo | 0 | 2.500 | 1.000 |
+| Ventilador | carcasa + eje + placa | 3 | 30.000 | 7.400 |
+| Motor | rotor + eje + carcasa + placa | 5 | 60.000 | 12.400 |
+
+El margen sube con la complejidad (× 2,5, × 4 y × 4,8): conviene fabricar lo difícil, pero exige cambiar de pieza a tiempo y llenar la bodega con la mezcla correcta. Los precios de materiales y los tiempos de las etapas no cambiaron en la calibración.
+
+### Calibración (commit E3-15, 6 de diciembre)
+Se hizo con `herramientas/Calibracion.java`, que juega partidas completas con estrategias fijas (5 semillas × 3 compañías × 1000 ticks, mantenimiento en automático). Las estrategias fabrican siempre la pieza de su receta de la que menos tienen y reponen el material cuando baja de 10.
+
+**Con los valores provisionales, ninguna estrategia ganaba plata** (todas terminaban bajo el millón inicial). El impuesto se llevaba unos 396 mil por partida, y la mano de obra de las reparaciones crece con la carga de las piezas difíciles (unos 174 fallos por compañía con motores). Cambios: impuesto 2.000 → **1.000**; precios 2.000 / 20.000 / 40.000 → **2.500 / 30.000 / 60.000**; presupuesto 1.000.000 → **500.000**, para que haya tensión.
+
+| Estrategia (caja final promedio) | Umbral del camión 10 | Umbral 5 | Umbral 3 |
+|---|---|---|---|
+| Nada | 6 mil | 6 mil | 6 mil |
+| Tornillos al detal | 0,50 M (empata) | 0,17 M | quiebran 11/15 |
+| Ventiladores | 1,11 M | 1,06 M | quiebran 9/15 |
+| Motores | 1,45 M | 1,49 M | 0,65 M |
+
+Lo que muestra: no hacer nada deja la caja casi en 0; lo complejo paga más; y **el umbral del camión es una decisión que importa**: con un umbral bajo el camión viaja casi vacío (un viaje ida y vuelta tarda unos 18 ticks) y la venta se frena. El overhaul sigue sin medirse en esta calibración (queda como en el 14d).
+
+### Orden del tick de la organización (reemplaza al de la sección 16)
+1. El tick de cada planta (pasos 1–7b, con el 5b nuevo).
+2. y 3. Overhauls, igual que antes.
+4. **Mapa:** vencen los eventos que terminan y se intenta crear uno nuevo.
+5. **Camiones**, en el orden de las compañías: salir, moverse, descargar.
+6. **Ensambladora:** cada línea empieza, avanza o vende.
+7. Historial (antes paso 4) e incrementar el tick.
+
+### Cambios en la API (borrador; el contrato final va en `docs/API.md`)
+- **Se quita** `PUT /api/companias/{id}/maquinas/{indice}/carga`. **Cambio incompatible** para el frontend.
+- `GET /api/catalogo`: materiales con su precio, piezas con su receta y su ruta, productos con sus piezas y su precio.
+- `PUT /api/companias/{id}/pieza` (`{"tipo": "EJE"}` o `null`); `POST /api/companias/{id}/materiales` (`{"material", "cantidad"}`); `PUT /api/companias/{id}/camion/umbral`.
+- El estado de la compañía gana el almacén, la pieza seleccionada, las piezas en proceso (con la etapa y los ticks restantes), la bodega, el camión y si cada máquina está ocupada.
+- `GET /api/mapa`: el lado de la cuadrícula (los nodos se deducen de él), calles con su costo y su evento, la posición de las fábricas y la ensambladora, y cada camión con su nodo, su calle, los ticks restantes y la ruta que calculó.
+- `GET /api/ensambladora` y `PUT /api/companias/{id}/ensamble/producto`.
+- `GET /api/simulacion` trae el costo de la próxima fábrica; la `caja` de la compañía creada ya viene descontada.
+
+### Vistas que el frontend debe agregar (requisito para el otro repositorio)
+- **Pestaña de mapa:** la ciudad en 3D con calles en cuadrícula, las fábricas, la ensambladora, las calles con evento resaltadas con su costo y los camiones moviéndose, con la ruta calculada dibujada.
+- **En la fábrica:** el selector de pieza arriba a la izquierda (lista desplazable con receta y ruta, más "ninguna"), los almacenes de material (clic: existencias, tope, precio, compra y piezas que lo usan), la bodega como un cuadro junto a la fábrica (contenido, tope, umbral) y el camión estacionado.
+- **Ensambladora:** su propia ventana con la línea de cada compañía, el selector de producto y lo vendido.
+
+---
+
+## 19. Entrega 3: plan de commits, por hitos
+
+Se trabaja en la rama **`entrega-3`**; `main` sigue siendo la Entrega 2 jugable. Mismas reglas que la sección 17: un commit a la vez, pruebas en verde y revisión manual antes del siguiente. Los números llevan el prefijo **E3-** para no confundirlos con los de la Entrega 2.
+
+**Hitos (decisión del 6 de diciembre):** los commits se agrupan en hitos **verticales**. Cada hito deja un pedazo de la cadena funcionando de punta a punta (modelo probado, su endpoint y algo que el frontend puede mostrar), en vez de hacer todo el modelo y después toda la API. **Al cerrar cada hito:** pruebas en verde, resumen y pausa para revisión (y QA con el frontend si el equipo quiere). Los números identifican cada commit; el orden de ejecución es el de los hitos.
+
+| Hito | Qué se ve al terminar | Commits |
+|---|---|---|
+| **0. Diseño** | — | E3-1 |
+| **1. La ciudad** | El mapa en el frontend, con calles que se encarecen y vuelven a 2 | E3-2, E3-3, E3-11 |
+| **2. Material y piezas** | Elegir pieza, comprar material y ver las piezas pasar por las máquinas hasta la bodega | E3-4, E3-5, E3-6, E3-7, E3-12 |
+| **3. El camión** | Camiones que salen cargados, esquivan eventos y vuelven | E3-8, E3-13 |
+| **4. Ensambladora y venta** | La cadena completa: vuelven los ingresos y el juego es jugable otra vez | E3-9, E3-14 |
+| **5. Reglas y calibración** | Partidas medidas, con impuesto y fábricas que cuestan | E3-10, E3-15 |
+| **6. Documentación** | Los entregables | E3-16, E3-17 |
+
+**El hito 2 es el más grande y el que rompe cosas:** quita el ingreso por carga y el botón de la carga, y adapta las pruebas del tick. Entre los hitos 2 y 4 el juego no tiene ingresos; por eso se trabaja en la rama.
+
+### Hito 0 — Diseño
+- E3-1. `docs: diseño de la Entrega 3 y su división en hitos`: las secciones 18 y 19, la bitácora y `USO_IA.md`.
+
+### Hito 1 — La ciudad
+- E3-2. `feat: grafo ponderado con Dijkstra` (en `estructuras/`): `Grafo` (lista de adyacencia, peso por calle) y `caminoMasCorto`. Pruebas: un camino en un grafo pequeño, el empate se resuelve igual siempre, subir el peso de una calle cambia la ruta, origen igual a destino, y destino inalcanzable.
+- E3-3. `feat: mapa de la ciudad con eventos de tráfico`: `Mapa` y `EventoVial`, la cuadrícula y las posiciones, conectado al tick de la organización. Pruebas: 25 nodos y 40 calles, un evento sube el costo y al vencer vuelve a 2, y la misma semilla da los mismos eventos.
+- E3-11. `feat: endpoint del mapa`: `GET /api/mapa` con nodos, calles, eventos, fábricas y ensambladora (los camiones llegan en el E3-13). Prueba MockMvc.
+
+### Hito 2 — Material y piezas
+- E3-4. `feat: catálogo de materiales, piezas y productos`: `Material`, `Etapa`, `TipoPieza` y `TipoProducto`. Prueba: toda ruta respeta el orden de `TipoMaquina` (la regla contra el bloqueo mutuo).
+- E3-5. `feat: almacén de materiales y compra`: prueba de la compra, el tope y la caja insuficiente.
+- E3-6. `feat: pieza seleccionada que se puede deshacer`: `CambiarPiezaSeleccionada`. Como actúa sobre la fábrica y no sobre una máquina, su `maquina()` devuelve `null`, y `deshacer` solo revisa el reemplazo cuando hay máquina. Prueba de deshacer. (`CambiarCargaMaquina` se quita en el E3-12, junto con el endpoint que lo usa.)
+- E3-7. `feat: las piezas recorren las máquinas`: `PiezaEnProceso`, el paso 5b, la marca `ocupada`, la carga de la etapa, la bodega y el fin del ingreso por carga. **Aquí se adaptan las pruebas del tick que contaban con máquinas cargadas desde el inicio.** Pruebas: una pieza hace su ruta completa y llega a la bodega, espera si la siguiente máquina está ocupada, una máquina sin pieza no falla, y la bodega llena pierde la pieza.
+- E3-12. `feat: endpoints del catálogo, la pieza y los materiales`: `GET /api/catalogo`, `PUT .../pieza`, `POST .../materiales`, el estado de la compañía con almacén, piezas en proceso y bodega; **se quitan `PUT .../carga` y el comando `CambiarCargaMaquina`**, con sus pruebas. Pruebas MockMvc.
+
+### Hito 3 — El camión
+- E3-8. `feat: camión que viaja con Dijkstra`: pruebas: sale al llegar al umbral con las primeras piezas, recalcula solo al llegar a un nodo, esquiva una calle con evento, y descarga y regresa.
+- E3-13. `feat: endpoints del camión`: `PUT .../camion/umbral` y los camiones (nodo, calle, ticks restantes y ruta) en `GET /api/mapa`. Pruebas MockMvc.
+
+### Hito 4 — Ensambladora y venta
+- E3-9. `feat: ensambladora con una línea por compañía`: pruebas: arma el producto si están las piezas, la venta entra a la caja de su compañía, y el producto de 0 ticks se vende en el mismo tick.
+- E3-14. `feat: endpoints de la ensambladora`: `GET /api/ensambladora` y `PUT .../ensamble/producto`. Pruebas MockMvc.
+
+### Hito 5 — Reglas y calibración
+- E3-10. `feat: impuesto y costo creciente de las fábricas nuevas`: pruebas del cobro cada 30 ticks y del costo que se duplica hasta el `409`; el costo de la próxima fábrica en `GET /api/simulacion`.
+- E3-15. `feat: calibrar precios y tiempos midiendo partidas`: la hizo Kevin con `herramientas/Calibracion.java` (ver "Calibración" en la sección 18).
+
+### Hito 6 — Documentación
+- E3-16. `docs: documento explicativo de la Entrega 3`.
+- E3-17. `docs: API, manual, README, USO_IA y cierre de la bitácora de la Entrega 3`.
+
+El frontend (`ProyectoFinalED-frontend`) puede empezar la pestaña del mapa al cerrar el hito 1.

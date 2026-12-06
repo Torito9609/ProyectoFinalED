@@ -14,9 +14,12 @@ package edu.unal.planta.api.dto;
  * @param duracionPartida  ticks que dura una partida
  * @param partidaTerminada si el tick llegó a la duración de la partida; entonces el reloj se pausa
  *                         y solo reiniciar empieza otra
+ * @param costoNuevaFabrica lo que cuesta crear la próxima fábrica (Entrega 3); se duplica con cada una
+ * @param puedeCrearFabrica si el costo todavía no alcanza al presupuesto inicial
  * @author Cristian Robayo
  * @author Kevin Toro
  */
 public record EstadoSimulacionDto(int tick, long semilla, boolean enEjecucion, String modo,
-                                  int duracionPartida, boolean partidaTerminada) {
+                                  int duracionPartida, boolean partidaTerminada,
+                                  long costoNuevaFabrica, boolean puedeCrearFabrica) {
 }
