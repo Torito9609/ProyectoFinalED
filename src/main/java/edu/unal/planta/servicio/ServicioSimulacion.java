@@ -1,6 +1,7 @@
 package edu.unal.planta.servicio;
 
 import edu.unal.planta.api.dto.CatalogoDto;
+import edu.unal.planta.api.dto.EnsambladoraDto;
 import edu.unal.planta.api.dto.EstadoPlantaDto;
 import edu.unal.planta.api.dto.MapaDto;
 import edu.unal.planta.api.dto.EntradaRankingDto;
@@ -27,6 +28,7 @@ import edu.unal.planta.modelo.TecnicoExterno;
 import edu.unal.planta.modelo.TipoFallo;
 import edu.unal.planta.modelo.TipoMaquina;
 import edu.unal.planta.modelo.TipoPieza;
+import edu.unal.planta.modelo.TipoProducto;
 import edu.unal.planta.modelo.comandos.CambiarPiezaSeleccionada;
 import edu.unal.planta.modelo.comandos.PararOArrancarMaquina;
 import java.util.List;
@@ -336,6 +338,32 @@ public class ServicioSimulacion {
         }
         planta.cambiarUmbralCamion(umbral);
         return EstadoPlantaDto.desde(planta, enEjecucion);
+    }
+
+    /**
+     * Toma una foto de la ensambladora: la línea de cada compañía.
+     *
+     * @return la foto, inmutable
+     */
+    public synchronized EnsambladoraDto ensambladora() {
+        return EnsambladoraDto.desde(organizacion);
+    }
+
+    /**
+     * Cambia el producto que arma la línea de una compañía en la ensambladora. No se deshace.
+     *
+     * @param idCompania id de la compañía
+     * @param producto   código del producto, o {@code null} para ninguno
+     * @return la foto de la ensambladora después del cambio
+     * @throws NoEncontradoException    si la compañía no existe
+     * @throws IllegalArgumentException si el producto no existe
+     * @throws IllegalStateException    si la compañía está en quiebra
+     */
+    public synchronized EnsambladoraDto cambiarProducto(int idCompania, String producto) {
+        buscarCompania(idCompania);
+        TipoProducto valor = producto == null ? null : convertir(TipoProducto.class, producto, "el producto");
+        organizacion.cambiarProducto(idCompania, valor);
+        return EnsambladoraDto.desde(organizacion);
     }
 
     /**

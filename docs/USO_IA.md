@@ -623,6 +623,15 @@ El frontend vive en otro repositorio y no lleva su propio registro: se declara a
 | `modelo/Organizacion.java` | IA | El camión descarga en la línea de su compañía; el paso de ensamblar; la venta entra a la caja; cambiar el producto |
 | `modelo/EnsambladoraTest.java` | IA | Arma y vende, venta directa de 0 ticks y la venta en la caja de su compañía |
 
+### Entrega 3 — Commit E3-14: endpoints de la ensambladora
+
+| Archivo | Autoría | Revisión del equipo |
+|---|---|---|
+| `api/ControladorEnsambladora.java`, `api/dto/EnsambladoraDto.java`, `LineaEnsambleDto.java`, `ProductoSeleccionDto.java` | IA | `GET /api/ensambladora` y `PUT .../ensamble/producto` |
+| `servicio/ServicioSimulacion.java` | IA | Métodos `ensambladora()` y `cambiarProducto` |
+| `api/ControladorEnsambladoraTest.java` | IA | La foto inicial y cambiar el producto (400 y 404) |
+| `docs/API.md` | IA | Sección 4g |
+
 ## 4. Porcentaje estimado
 
 | Componente | Generado con IA | Observación |

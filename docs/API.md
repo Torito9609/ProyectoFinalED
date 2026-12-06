@@ -15,7 +15,7 @@ endpoint cambia, se cambia aquí primero.
 > **Cambio del commit E3-12 (Entrega 3), incompatible:** se quitó `PUT .../maquinas/{indice}/carga`.
 > Ahora la carga de cada máquina la pone la pieza que tiene adentro (0 si no tiene). En su lugar
 > están `PUT .../pieza` y `POST .../materiales` (sección 4f). Ya no hay ingreso por tick: la plata
-> entra al vender productos (hito 4).
+> entra al vender productos en la ensambladora (sección 4g).
 
 > **Cambio del commit 19 (Entrega 2):** las rutas `/api/planta/...` pasaron a
 > `/api/companias/{id}/...`, y `GET /api/planta` pasó a `GET /api/companias/{id}`. `/api/simulacion`
@@ -564,6 +564,44 @@ pieza va a la **bodega** (tope 60; si está llena, la pieza se pierde).
 | `bodega` | **Cola FIFO** con tope | De la más antigua (la primera que se lleva el camión) a la más reciente |
 | `maquinas[i].ocupada` | — | Si la máquina tiene una pieza adentro |
 | `camion` | — | El camión de la fábrica, con los mismos campos que en `GET /api/mapa` |
+
+---
+
+## 4g. Ensambladora (Entrega 3)
+
+| Método | Ruta | Cuerpo | Respuesta | Se puede deshacer |
+|---|---|---|---|---|
+| `GET` | `/api/ensambladora` | — | `Ensambladora` | — |
+| `PUT` | `/api/companias/{id}/ensamble/producto` | `{ "producto": "MOTOR" }` o `{ "producto": null }` | `Ensambladora` | No |
+
+Una sola ensambladora, en el nodo central del mapa, con **una línea por compañía**. Los camiones
+descargan sus piezas en la línea de su compañía. Cada línea arma el producto que eligió el jugador,
+uno a la vez: si están sus piezas, las descuenta y empieza; al terminar sus ticks, lo **vende** y el
+precio entra a la caja de **esa** compañía. Un producto de 0 ticks (tornillos al detal) se vende en el
+mismo tick. La línea de una compañía en quiebra no trabaja.
+
+**`Ensambladora`** (ejemplo recortado):
+
+```json
+{
+  "nodo": 12,
+  "lineas": [
+    { "idCompania": 0, "nombre": "Planta Norte",
+      "inventario": { "TORNILLO": 0, "EJE": 2, "CARCASA": 1, "PLACA": 0, "ROTOR": 0 },
+      "productoSeleccionado": "VENTILADOR", "enCurso": "VENTILADOR", "ticksRestantes": 2,
+      "vendidos": { "TORNILLOS_AL_DETAL": 0, "VENTILADOR": 3, "MOTOR": 0 } },
+    "..."
+  ]
+}
+```
+
+| Campo | Estructura | Cómo leerlo |
+|---|---|---|
+| `lineas` | `ArrayList`, índice = id de la compañía | Una por compañía |
+| `inventario`, `vendidos` | `EnumMap` | Piezas recibidas y productos vendidos, en el orden del catálogo |
+| `enCurso`, `ticksRestantes` | — | El producto en la estación y lo que le falta; `null` si está libre |
+
+- **Producto:** `400` si no existe, `404` si la compañía no existe, `409` si está en quiebra.
 
 ---
 
